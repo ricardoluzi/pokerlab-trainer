@@ -2,8 +2,12 @@
 <html lang="pt-BR" class="dark">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PokerLab Range Trainer v3 — 8-Max HN2 Replayer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0b0f14">
+  <title>PokerLab Range Trainer v4 — 8-Max MTT</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -34,9 +38,13 @@
       font-family: 'Inter', sans-serif;
     }
 
-    /* Mesa oval inspirada no replayer Hand2Note */
+    /* Hide scrollbar on mobile nav while keeping scroll functional */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Oval 8-max table styling */
     .hn-table-rim {
-      background: linear-gradient(160deg, #272d3b 0%, #151922 50%, #0c0f15 100%);
+      background: linear-gradient(160deg, #273240 0%, #151b24 50%, #0c1016 100%);
       box-shadow:
         0 28px 65px -15px rgba(0, 0, 0, 0.92),
         inset 0 2px 3px rgba(255, 255, 255, 0.08),
@@ -44,11 +52,11 @@
     }
     .hn-table-felt {
       background:
-        radial-gradient(ellipse at 50% 45%, #191f2a 0%, #12161f 58%, #0c0f16 100%);
-      border: 2px solid #2b3242;
+        radial-gradient(ellipse at 50% 45%, #163327 0%, #0f241c 58%, #0a1712 100%);
+      border: 2px solid #244a3a;
       box-shadow:
         inset 0 0 55px rgba(0, 0, 0, 0.85),
-        inset 0 1px 10px rgba(255, 255, 255, 0.03);
+        inset 0 1px 10px rgba(255, 255, 255, 0.04);
     }
 
     /* 4-color deck cards */
@@ -58,19 +66,17 @@
       transition: transform 0.16s ease;
     }
     .playing-card:hover { transform: translateY(-2px); }
-    .suit-s { color: #0f172a; } /* Espadas */
-    .suit-h { color: #dc2626; } /* Copas */
-    .suit-d { color: #2563eb; } /* Ouros */
-    .suit-c { color: #16a34a; } /* Paus */
+    .suit-s { color: #0f172a; }
+    .suit-h { color: #dc2626; }
+    .suit-d { color: #2563eb; }
+    .suit-c { color: #16a34a; }
 
-    /* Dorso de carta ativo */
     .card-back {
       background: linear-gradient(135deg, #334155 0%, #1e293b 55%, #0f172a 100%);
       border: 1px solid rgba(148, 163, 184, 0.35);
       box-shadow: 0 3px 8px rgba(0, 0, 0, 0.65);
     }
 
-    /* Assento limpo (apenas Posição + BB) */
     .seat-pill {
       background: linear-gradient(180deg, #1b202c 0%, #11151e 100%);
       border: 1.5px solid #2d3548;
@@ -83,7 +89,7 @@
     }
     .seat-villain {
       border-color: #f59e0b;
-      box-shadow: 0 0 0 1.5px rgba(245, 158, 11, 0.2), 0 8px 20px rgba(0, 0, 0, 0.75);
+      box-shadow: 0 0 0 1.5px rgba(245, 158, 11, 0.25), 0 8px 20px rgba(0, 0, 0, 0.75);
     }
     .seat-folded {
       opacity: 0.38;
@@ -91,21 +97,19 @@
       filter: grayscale(0.65);
     }
 
-    /* Chip apostado na mesa */
     .bet-chip {
-      background: rgba(9, 11, 15, 0.88);
-      border: 1px solid rgba(250, 204, 21, 0.45);
+      background: rgba(9, 11, 15, 0.9);
+      border: 1px solid rgba(250, 204, 21, 0.5);
       box-shadow: 0 3px 8px rgba(0, 0, 0, 0.65);
     }
 
-    /* Botão Dealer (D) */
     .dealer-chip {
       background: radial-gradient(circle at 35% 30%, #ffffff 0%, #cbd5e1 100%);
       color: #090b0f;
       box-shadow: 0 3px 8px rgba(0, 0, 0, 0.85);
     }
 
-    /* Matriz 13x13 */
+    /* 13x13 Hand Range Matrix */
     .matrix-grid {
       display: grid;
       grid-template-columns: repeat(13, minmax(0, 1fr));
@@ -115,7 +119,7 @@
     .matrix-cell {
       aspect-ratio: 1 / 1;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.58rem;
+      font-size: 0.56rem;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -145,39 +149,45 @@
     ::-webkit-scrollbar-thumb { background: #262e40; border-radius: 3px; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-sky-500/30 selection:text-white">
+<body class="min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-white">
 
-  <!-- Top Bar -->
+  <!-- Top Navigation Header -->
   <header class="sticky top-0 z-40 bg-[#0b0d12]/95 backdrop-blur-md border-b border-hnBorder">
-    <div class="max-w-[1620px] mx-auto px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-3">
+    <div class="max-w-[1620px] mx-auto px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2.5">
+      <!-- Brand -->
       <div class="flex items-center gap-2.5">
-        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-500 to-emerald-500 flex items-center justify-center shadow-md shadow-sky-500/20">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500 to-sky-500 flex items-center justify-center shadow-md shadow-emerald-500/20">
           <svg class="w-4 h-4 text-slate-950" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
           </svg>
         </div>
         <div class="leading-tight">
           <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white">
-            PokerLab <span class="text-sky-400">Range Trainer</span>
-            <span class="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30 ml-1">v3 8-Max</span>
+            PokerLab <span class="text-emerald-400">Range Trainer</span>
+            <span class="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 ml-1">v4 8-Max</span>
           </h1>
           <p class="text-[10px] text-slate-400 font-mono">UTG • UTG1 • LJ • HJ • CO • BU • SB • BB</p>
         </div>
       </div>
 
-      <nav class="flex items-center gap-1 bg-hnPanel border border-hnBorder p-1 rounded-lg">
-        <button data-tab="table" class="nav-tab px-3 py-1.5 rounded-md text-xs font-semibold transition flex items-center gap-1.5 bg-sky-600 text-white shadow">
+      <!-- 4 Main Navigation Tabs (horizontally scrollable on small screens) -->
+      <nav class="flex items-center gap-1 bg-hnPanel border border-hnBorder p-1 rounded-lg overflow-x-auto no-scrollbar max-w-full w-full sm:w-auto">
+        <button data-tab="table" class="nav-tab whitespace-nowrap px-3 py-1.5 rounded-md text-xs font-semibold transition flex items-center gap-1.5 bg-emerald-600 text-white shadow">
           <span>♠ Mesa / Treino</span>
         </button>
-        <button data-tab="editor" class="nav-tab px-3 py-1.5 rounded-md text-xs font-semibold transition flex items-center gap-1.5 text-slate-400 hover:text-white hover:bg-hnPanelAlt">
+        <button data-tab="editor" class="nav-tab whitespace-nowrap px-3 py-1.5 rounded-md text-xs font-semibold transition flex items-center gap-1.5 text-slate-400 hover:text-white hover:bg-hnPanelAlt">
           <span>⊞ Editor de Simulações</span>
         </button>
-        <button data-tab="hud" class="nav-tab px-3 py-1.5 rounded-md text-xs font-semibold transition flex items-center gap-1.5 text-slate-400 hover:text-white hover:bg-hnPanelAlt">
-          <span>▦ HUD & Metas MTT</span>
+        <button data-tab="hud" class="nav-tab whitespace-nowrap px-3 py-1.5 rounded-md text-xs font-semibold transition flex items-center gap-1.5 text-slate-400 hover:text-white hover:bg-hnPanelAlt">
+          <span>▦ Estatísticas / HUD</span>
+        </button>
+        <button data-tab="cloud" class="nav-tab whitespace-nowrap px-3 py-1.5 rounded-md text-xs font-semibold transition flex items-center gap-1.5 text-slate-400 hover:text-white hover:bg-hnPanelAlt">
+          <span>☁️ Nuvem / Sync</span>
         </button>
       </nav>
 
-      <div class="hidden md:flex items-center gap-2 text-[11px] font-mono">
+      <!-- Mini Stats -->
+      <div class="hidden lg:flex items-center gap-2 text-[11px] font-mono">
         <div class="px-2.5 py-1 rounded bg-hnPanel border border-hnBorder">
           <span class="text-slate-400">Mãos:</span> <strong id="top-total" class="text-white">0</strong>
         </div>
@@ -191,21 +201,21 @@
     </div>
   </header>
 
-  <!-- Toast -->
+  <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-4 right-4 z-50 hidden transition-all duration-300 translate-y-3 opacity-0">
     <div id="toast-inner" class="px-4 py-2.5 rounded-lg border shadow-2xl text-xs font-semibold bg-hnPanel border-hnBorder text-white"></div>
   </div>
 
-  <!-- Main -->
+  <!-- Main Content -->
   <main class="flex-1 max-w-[1620px] w-full mx-auto px-3 sm:px-4 py-4">
 
     <!-- ==================== ABA 1: MESA / TREINO ==================== -->
     <section id="tab-table" class="space-y-4">
       <div class="bg-hnPanel border border-hnBorder rounded-xl px-3 py-2.5 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
           <div class="flex items-center gap-1.5">
             <span class="text-[11px] text-slate-400 font-semibold uppercase">Street:</span>
-            <select id="tr-filter-street" class="bg-hnBg border border-hnBorder text-slate-200 text-xs rounded-md px-2.5 py-1 focus:outline-none focus:border-sky-500">
+            <select id="tr-filter-street" class="bg-hnBg border border-hnBorder text-slate-200 text-xs rounded-md px-2.5 py-1.5 focus:outline-none focus:border-emerald-500">
               <option value="Todas">Todas</option>
               <option value="Preflop">Preflop</option>
               <option value="Flop">Flop</option>
@@ -215,22 +225,22 @@
           </div>
           <div class="flex items-center gap-1.5">
             <span class="text-[11px] text-slate-400 font-semibold uppercase">Simulação:</span>
-            <select id="tr-filter-sim" class="bg-hnBg border border-hnBorder text-slate-200 text-xs rounded-md px-2.5 py-1 focus:outline-none focus:border-sky-500 min-w-[230px]">
+            <select id="tr-filter-sim" class="bg-hnBg border border-hnBorder text-slate-200 text-xs rounded-md px-2.5 py-1.5 focus:outline-none focus:border-emerald-500 min-w-[200px] sm:min-w-[240px]">
               <option value="all">Todas (Rotação Aleatória)</option>
             </select>
           </div>
           <div class="flex items-center gap-1.5">
             <span class="text-[11px] text-slate-400 font-semibold uppercase">Avaliação:</span>
-            <select id="tr-eval-mode" class="bg-hnBg border border-hnBorder text-slate-200 text-xs rounded-md px-2.5 py-1 focus:outline-none focus:border-sky-500">
+            <select id="tr-eval-mode" class="bg-hnBg border border-hnBorder text-slate-200 text-xs rounded-md px-2.5 py-1.5 focus:outline-none focus:border-emerald-500">
               <option value="primary">Ação Predominante</option>
               <option value="mixed">Aceitar Mixed (&gt;0%)</option>
             </select>
           </div>
         </div>
 
-        <button id="btn-next-hand-top" class="px-3.5 py-1.5 rounded-md bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition flex items-center gap-1.5 shadow">
+        <button id="btn-next-hand-top" class="px-3.5 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition flex items-center gap-1.5 shadow">
           <span>Próxima Mão</span>
-          <kbd class="px-1.5 py-0.5 text-[9px] font-mono bg-sky-700 rounded text-sky-100">Espaço</kbd>
+          <kbd class="hidden sm:inline px-1.5 py-0.5 text-[9px] font-mono bg-emerald-700 rounded text-emerald-100">Espaço</kbd>
         </button>
       </div>
 
@@ -245,8 +255,9 @@
           <div id="table-wrapper" class="bg-hnPanel border border-hnBorder rounded-2xl p-3 sm:p-5">
             <!-- Spot Strip -->
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3 text-xs">
-              <div class="flex items-center gap-2">
-                <span id="tbl-street-badge" class="px-2 py-0.5 rounded font-mono font-bold uppercase text-[10px] bg-sky-500/20 text-sky-300 border border-sky-500/30">PREFLOP</span>
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="tbl-street-badge" class="px-2 py-0.5 rounded font-mono font-bold uppercase text-[10px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">PREFLOP</span>
+                <span id="tbl-format-badge" class="px-2 py-0.5 rounded font-mono font-bold uppercase text-[10px] bg-amber-500/15 text-amber-300 border border-amber-500/30">VANILLA</span>
                 <span id="tbl-sim-title" class="font-bold text-white text-sm">Carregando...</span>
               </div>
               <div class="flex items-center gap-2 font-mono text-[11px]">
@@ -257,18 +268,14 @@
 
             <!-- 8-Max Oval Table Canvas -->
             <div class="relative w-full max-w-[900px] mx-auto pt-12 pb-12 sm:pt-14 sm:pb-14">
-              <div class="hn-table-rim rounded-[170px] sm:rounded-[220px] p-2.5 sm:p-3.5">
-                <div class="hn-table-felt rounded-[160px] sm:rounded-[208px] min-h-[340px] sm:min-h-[410px] relative flex flex-col items-center justify-center px-4">
-
-                  <!-- Seats Layer (8-Max) -->
+              <div class="hn-table-rim rounded-[150px] sm:rounded-[220px] p-2.5 sm:p-3.5">
+                <div class="hn-table-felt rounded-[140px] sm:rounded-[208px] min-h-[300px] sm:min-h-[410px] relative flex flex-col items-center justify-center px-4">
                   <div id="table-seats" class="absolute inset-0"></div>
-
-                  <!-- Center Pot & Pot Odds -->
                   <div class="relative z-10 flex flex-col items-center gap-2">
-                    <div class="text-[11px] font-mono text-slate-400 tracking-wide">
-                      Pot Odds: <strong id="tbl-pot-odds" class="text-slate-200">—</strong>
+                    <div class="text-[11px] font-mono text-slate-300/90 tracking-wide">
+                      Pot Odds: <strong id="tbl-pot-odds" class="text-white">—</strong>
                     </div>
-                    <div class="px-3.5 py-1 rounded-lg bg-[#0b0e14]/90 border border-hnBorder text-xs font-mono text-white shadow-lg">
+                    <div class="px-3.5 py-1 rounded-lg bg-[#0b0e14]/90 border border-emerald-500/30 text-xs font-mono text-white shadow-lg">
                       <span class="text-slate-400">Pot:</span> <strong id="tbl-pot" class="text-amber-300">0.0 BB</strong>
                     </div>
                     <div id="tbl-board-cards" class="flex items-center justify-center gap-1.5 mt-1 min-h-[60px]"></div>
@@ -294,7 +301,7 @@
           <div class="bg-hnPanel border border-hnBorder rounded-2xl overflow-hidden shadow-xl">
             <div class="bg-hnPanelAlt border-b border-hnBorder px-3.5 py-2.5 flex items-center justify-between">
               <div class="flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
                 <h2 class="text-xs font-bold uppercase tracking-wider text-slate-200">HN2 Popup • Range Research</h2>
               </div>
               <span id="popup-hand-badge" class="font-mono text-xs font-bold text-amber-300">--</span>
@@ -312,12 +319,12 @@
                 </div>
                 <div class="flex gap-1.5">
                   <select id="popup-leak-tag" class="flex-1 bg-hnBg border border-hnBorder rounded-md px-2 py-1 text-xs text-slate-200">
-                    <option value="donk river OOP">donk river OOP</option>
                     <option value="defesa BB">defesa BB</option>
-                    <option value="bolha ICM">bolha ICM</option>
-                    <option value="c-bet / barrel">c-bet / barrel</option>
                     <option value="3-bet / squeeze">3-bet / squeeze</option>
+                    <option value="bolha ICM">bolha ICM</option>
                     <option value="PKO bounty call">PKO bounty call</option>
+                    <option value="c-bet / barrel">c-bet / barrel</option>
+                    <option value="donk river OOP">donk river OOP</option>
                   </select>
                   <button id="btn-save-leak" class="px-2.5 py-1 rounded-md bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold transition">Registrar</button>
                 </div>
@@ -334,7 +341,7 @@
               <div class="pt-3 border-t border-hnBorder/80">
                 <div class="flex items-center justify-between mb-2">
                   <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Matriz 13×13 (Range)</span>
-                  <button id="btn-expand-matrix" class="text-[11px] font-semibold text-sky-400 hover:text-sky-300 transition flex items-center gap-1">
+                  <button id="btn-expand-matrix" class="text-[11px] font-semibold text-emerald-400 hover:text-emerald-300 transition flex items-center gap-1">
                     <span>Expandir</span> ⤢
                   </button>
                 </div>
@@ -362,19 +369,19 @@
         <aside class="lg:col-span-4 xl:col-span-3 bg-hnPanel border border-hnBorder rounded-xl p-3.5 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <h2 class="text-xs font-bold uppercase tracking-wider text-slate-200">Simulações Salvas</h2>
-            <button id="btn-ed-new" class="px-2.5 py-1 rounded-md bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition">+ Nova</button>
+            <button id="btn-ed-new" class="px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">+ Nova</button>
           </div>
           <div class="flex gap-1.5">
-            <input id="ed-search" type="text" placeholder="Buscar spot..." class="flex-1 bg-hnBg border border-hnBorder rounded-md px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-sky-500">
+            <input id="ed-search" type="text" placeholder="Buscar spot..." class="flex-1 bg-hnBg border border-hnBorder rounded-md px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500">
             <select id="ed-filter-street" class="bg-hnBg border border-hnBorder rounded-md px-2 py-1.5 text-xs text-slate-200">
               <option value="Todas">Todas</option><option value="Preflop">Preflop</option><option value="Flop">Flop</option><option value="Turn">Turn</option><option value="River">River</option>
             </select>
           </div>
-          <div id="ed-sim-list" class="space-y-2 max-h-[460px] overflow-y-auto pr-1"></div>
+          <div id="ed-sim-list" class="space-y-2 max-h-[420px] overflow-y-auto pr-1"></div>
           <div class="pt-3 border-t border-hnBorder flex gap-2">
-            <button id="btn-export-json" class="flex-1 px-2.5 py-1.5 rounded-md bg-hnPanelAlt hover:bg-slate-700 border border-hnBorder text-slate-200 text-[11px] font-semibold">⬇ Exportar Lote</button>
+            <button id="btn-export-json" class="flex-1 px-2.5 py-1.5 rounded-md bg-hnPanelAlt hover:bg-slate-700 border border-hnBorder text-slate-200 text-[11px] font-semibold">⬇ Exportar JSON</button>
             <label class="flex-1 px-2.5 py-1.5 rounded-md bg-hnPanelAlt hover:bg-slate-700 border border-hnBorder text-slate-200 text-[11px] font-semibold text-center cursor-pointer">
-              ⬆ Importar Lote <input id="input-import-json" type="file" accept=".json" class="hidden">
+              ⬆ Importar JSON <input id="input-import-json" type="file" accept=".json" class="hidden">
             </label>
           </div>
         </aside>
@@ -383,7 +390,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-hnBorder">
             <div>
               <h2 id="ed-heading" class="text-base font-extrabold text-white">Editor de Simulação (8-Max)</h2>
-              <p class="text-[11px] text-slate-400">Configure posições 8-max, assentos folded/ativos, fichas na mesa, ações e matriz 13×13.</p>
+              <p class="text-[11px] text-slate-400">Configure formato (Vanilla/PKO), field, posições 8-max, ações e matriz 13×13.</p>
             </div>
             <div class="flex items-center gap-2">
               <button id="btn-ed-duplicate" class="hidden px-3 py-1.5 rounded-md bg-hnPanelAlt hover:bg-slate-700 border border-hnBorder text-slate-200 text-xs font-semibold">Duplicar</button>
@@ -398,14 +405,24 @@
               <input id="ed-title" type="text" class="w-full bg-hnBg border border-hnBorder rounded-md px-3 py-1.5 text-xs text-white">
             </div>
             <div>
+              <label class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Formato</label>
+              <select id="ed-format" class="w-full bg-hnBg border border-hnBorder rounded-md px-2.5 py-1.5 text-xs text-white">
+                <option value="Vanilla">Vanilla</option>
+                <option value="PKO">PKO</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Tamanho do Field</label>
+              <select id="ed-field" class="w-full bg-hnBg border border-hnBorder rounded-md px-2.5 py-1.5 text-xs text-white">
+                <option value="Pequeno/Médio">Pequeno/Médio</option>
+                <option value="Grande">Grande (1k–5k+)</option>
+              </select>
+            </div>
+            <div>
               <label class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Street</label>
               <select id="ed-street" class="w-full bg-hnBg border border-hnBorder rounded-md px-2.5 py-1.5 text-xs text-white">
                 <option value="Preflop">Preflop</option><option value="Flop">Flop</option><option value="Turn">Turn</option><option value="River">River</option>
               </select>
-            </div>
-            <div>
-              <label class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Pot Odds (ex: 2.8 to 1)</label>
-              <input id="ed-pot-odds" type="text" placeholder="2.8 to 1" class="w-full bg-hnBg border border-hnBorder rounded-md px-2.5 py-1.5 text-xs font-mono text-white">
             </div>
             <div>
               <label class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Posição Hero</label>
@@ -414,11 +431,15 @@
               </select>
             </div>
             <div>
-              <label class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Posição Vilão Ativo</label>
+              <label class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Posição Vilão</label>
               <select id="ed-villain-pos" class="w-full bg-hnBg border border-hnBorder rounded-md px-2.5 py-1.5 text-xs text-white">
                 <option value="">Nenhum</option>
                 <option>UTG</option><option>UTG1</option><option>LJ</option><option>HJ</option><option>CO</option><option>BU</option><option>SB</option><option>BB</option>
               </select>
+            </div>
+            <div>
+              <label class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Pot Odds (ex: 2.8 to 1)</label>
+              <input id="ed-pot-odds" type="text" placeholder="2.8 to 1" class="w-full bg-hnBg border border-hnBorder rounded-md px-2.5 py-1.5 text-xs font-mono text-white">
             </div>
             <div>
               <label class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Stack Efetivo (BBs)</label>
@@ -428,8 +449,18 @@
               <label class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Pote (BBs)</label>
               <input id="ed-pot" type="number" step="0.1" min="0.5" class="w-full bg-hnBg border border-hnBorder rounded-md px-2.5 py-1.5 text-xs font-mono text-white">
             </div>
+            <div class="sm:col-span-2">
+              <div class="flex items-center justify-between mb-1">
+                <label class="text-[10px] font-bold uppercase text-slate-400">Board (ex: As7d2c)</label>
+                <button id="btn-toggle-board-picker" type="button" class="text-[11px] text-emerald-400 hover:text-emerald-300 font-semibold">+ Seletor rápido</button>
+              </div>
+              <div class="flex gap-2">
+                <input id="ed-board" type="text" placeholder="As7d2c" class="flex-1 bg-hnBg border border-hnBorder rounded-md px-3 py-1.5 text-xs font-mono text-white">
+                <button id="btn-clear-board" type="button" class="px-2.5 py-1.5 rounded-md bg-hnPanelAlt border border-hnBorder text-xs text-slate-300">Limpar</button>
+              </div>
+              <div id="board-picker-panel" class="hidden mt-2 p-2.5 rounded-lg bg-hnBg border border-hnBorder grid gap-1 overflow-x-auto"></div>
+            </div>
 
-            <!-- Folded seats & Bets -->
             <div class="sm:col-span-2 lg:col-span-4 p-3 rounded-lg bg-hnBg border border-hnBorder space-y-2.5">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <span class="text-[10px] font-bold uppercase text-slate-400">Assentos que já Foldaram antes do Hero</span>
@@ -439,19 +470,7 @@
             </div>
 
             <div class="sm:col-span-2 lg:col-span-4">
-              <div class="flex items-center justify-between mb-1">
-                <label class="text-[10px] font-bold uppercase text-slate-400">Board (ex: As7d2c)</label>
-                <button id="btn-toggle-board-picker" type="button" class="text-[11px] text-sky-400 hover:text-sky-300 font-semibold">+ Seletor rápido</button>
-              </div>
-              <div class="flex gap-2">
-                <input id="ed-board" type="text" placeholder="As7d2c" class="flex-1 bg-hnBg border border-hnBorder rounded-md px-3 py-1.5 text-xs font-mono text-white">
-                <button id="btn-clear-board" type="button" class="px-2.5 py-1.5 rounded-md bg-hnPanelAlt border border-hnBorder text-xs text-slate-300">Limpar</button>
-              </div>
-              <div id="board-picker-panel" class="hidden mt-2 p-2.5 rounded-lg bg-hnBg border border-hnBorder grid gap-1 overflow-x-auto"></div>
-            </div>
-
-            <div class="sm:col-span-2 lg:col-span-4">
-              <label class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Notas Estratégicas / EV</label>
+              <label class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Notas Estratégicas / Sequência de Ação</label>
               <textarea id="ed-notes" rows="2" class="w-full bg-hnBg border border-hnBorder rounded-md px-3 py-1.5 text-xs text-white"></textarea>
             </div>
           </div>
@@ -460,21 +479,21 @@
           <div class="p-3.5 rounded-lg bg-hnBg border border-hnBorder space-y-2.5">
             <div class="flex items-center justify-between">
               <span class="text-[11px] font-bold uppercase tracking-wider text-slate-300">Ações (máx. 4)</span>
-              <button id="btn-ed-add-action" class="px-2.5 py-1 rounded bg-hnPanelAlt hover:bg-slate-700 border border-hnBorder text-sky-400 text-[11px] font-semibold">+ Ação</button>
+              <button id="btn-ed-add-action" class="px-2.5 py-1 rounded bg-hnPanelAlt hover:bg-slate-700 border border-hnBorder text-emerald-400 text-[11px] font-semibold">+ Ação</button>
             </div>
             <div id="ed-actions-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
           </div>
 
           <!-- UPI Importer -->
-          <div class="p-3.5 rounded-lg bg-hnBg border border-sky-500/30 space-y-3">
+          <div class="p-3.5 rounded-lg bg-hnBg border border-emerald-500/30 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 class="text-xs font-bold uppercase tracking-wider text-sky-300">Importador UPI / Ponderado</h3>
-                <p class="text-[11px] text-slate-400">Ex.: <code class="text-slate-200">CALL: AA-77, AKs:0.65</code> / <code class="text-slate-200">3-BET: QQ-TT, AKo:0.5</code></p>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-300">Importador UPI / Ponderado</h3>
+                <p class="text-[11px] text-slate-400">Ex.: <code class="text-slate-200">AA:1, KK:1, AKs:0.8</code> ou <code class="text-slate-200">CALL: AA-77, AKs:0.65</code></p>
               </div>
               <div class="flex gap-2">
-                <button id="btn-upi-preview" type="button" class="px-3 py-1.5 rounded-md bg-hnPanelAlt border border-hnBorder text-sky-300 text-xs font-bold">Validar & Prévia</button>
-                <button id="btn-upi-apply" type="button" class="px-3 py-1.5 rounded-md bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold">Aplicar</button>
+                <button id="btn-upi-preview" type="button" class="px-3 py-1.5 rounded-md bg-hnPanelAlt border border-hnBorder text-emerald-300 text-xs font-bold">Validar & Prévia</button>
+                <button id="btn-upi-apply" type="button" class="px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Aplicar</button>
               </div>
             </div>
             <textarea id="upi-input" rows="3" class="w-full bg-hnPanel border border-hnBorder rounded-md p-2.5 text-xs font-mono text-white"></textarea>
@@ -497,14 +516,14 @@
               </div>
             </div>
             <div class="overflow-x-auto pb-1">
-              <div id="ed-matrix-grid" class="matrix-grid matrix-grid-lg min-w-[500px] max-w-[640px] mx-auto"></div>
+              <div id="ed-matrix-grid" class="matrix-grid matrix-grid-lg min-w-[480px] max-w-[640px] mx-auto"></div>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== ABA 3: HUD & METAS MTT ==================== -->
+    <!-- ==================== ABA 3: ESTATÍSTICAS / HUD ==================== -->
     <section id="tab-hud" class="hidden space-y-4">
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div class="bg-hnPanel border border-hnBorder rounded-xl p-4">
@@ -558,11 +577,12 @@
         </div>
       </div>
 
+      <!-- MTT Benchmarks Reference Grid -->
       <div class="bg-hnPanel border border-hnBorder rounded-xl p-4 sm:p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 class="text-sm font-extrabold text-white">Metas & Benchmarks MTT (ITM%, FT%, ROI)</h3>
-            <p class="text-xs text-slate-400">Compare seus números com faixas de referência por formato e field.</p>
+            <p class="text-xs text-slate-400">Referência comparativa entre field pequeno e grande (Vanilla vs PKO).</p>
           </div>
           <select id="mtt-format" class="bg-hnBg border border-hnBorder text-xs text-white rounded-md px-3 py-1.5">
             <option value="vanilla_mid">MTT Vanilla — Field Pequeno/Médio</option>
@@ -571,21 +591,118 @@
             <option value="pko_large">PKO — Field Grande (1k–5k+)</option>
           </select>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <div class="bg-hnBg border border-hnBorder rounded-lg p-3 space-y-1">
+            <div class="font-bold text-slate-200">Vanilla • Field Pequeno</div>
+            <div class="font-mono text-slate-400">ITM: <span class="text-emerald-400">14–22%</span></div>
+            <div class="font-mono text-slate-400">FT: <span class="text-sky-400">3–7%</span></div>
+            <div class="font-mono text-slate-400">ROI: <span class="text-amber-300">10–25%</span></div>
+          </div>
+          <div class="bg-hnBg border border-hnBorder rounded-lg p-3 space-y-1">
+            <div class="font-bold text-slate-200">Vanilla • Field Grande</div>
+            <div class="font-mono text-slate-400">ITM: <span class="text-emerald-400">11–18%</span></div>
+            <div class="font-mono text-slate-400">FT: <span class="text-sky-400">0.5–2.5%</span></div>
+            <div class="font-mono text-slate-400">ROI: <span class="text-amber-300">10–40%</span></div>
+          </div>
+          <div class="bg-hnBg border border-hnBorder rounded-lg p-3 space-y-1">
+            <div class="font-bold text-slate-200">PKO • Field Pequeno</div>
+            <div class="font-mono text-slate-400">ITM: <span class="text-emerald-400">20–32%</span></div>
+            <div class="font-mono text-slate-400">FT: <span class="text-sky-400">3–7%</span></div>
+            <div class="font-mono text-slate-400">ROI: <span class="text-amber-300">10–25%</span></div>
+          </div>
+          <div class="bg-hnBg border border-hnBorder rounded-lg p-3 space-y-1">
+            <div class="font-bold text-slate-200">PKO • Field Grande</div>
+            <div class="font-mono text-slate-400">ITM: <span class="text-emerald-400">18–28%</span></div>
+            <div class="font-mono text-slate-400">FT: <span class="text-sky-400">0.5–2.5%</span></div>
+            <div class="font-mono text-slate-400">ROI: <span class="text-amber-300">15–45%</span></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-hnBorder/70">
           <div class="bg-hnBg border border-hnBorder rounded-lg p-3">
-            <label class="text-[10px] font-bold uppercase text-slate-400 block mb-1">ITM% Atual</label>
+            <label class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Seu ITM% Atual</label>
             <input id="mtt-input-itm" type="number" step="0.5" value="16" class="w-full bg-hnPanel border border-hnBorder rounded px-2.5 py-1.5 text-sm font-mono text-white">
           </div>
           <div class="bg-hnBg border border-hnBorder rounded-lg p-3">
-            <label class="text-[10px] font-bold uppercase text-slate-400 block mb-1">FT% Atual</label>
+            <label class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Seu FT% Atual</label>
             <input id="mtt-input-ft" type="number" step="0.2" value="2.0" class="w-full bg-hnPanel border border-hnBorder rounded px-2.5 py-1.5 text-sm font-mono text-white">
           </div>
           <div class="bg-hnBg border border-hnBorder rounded-lg p-3">
-            <label class="text-[10px] font-bold uppercase text-slate-400 block mb-1">ROI% Atual</label>
+            <label class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Seu ROI% Atual</label>
             <input id="mtt-input-roi" type="number" step="1" value="18" class="w-full bg-hnPanel border border-hnBorder rounded px-2.5 py-1.5 text-sm font-mono text-white">
           </div>
         </div>
         <div id="mtt-comparison-cards" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== ABA 4: NUVEM / SYNC ==================== -->
+    <section id="tab-cloud" class="hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <!-- Cloud Sync Config -->
+        <div class="lg:col-span-7 bg-hnPanel border border-hnBorder rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-hnBorder">
+            <div>
+              <h2 class="text-base font-extrabold text-white">☁️ Sincronização em Nuvem (Supabase REST)</h2>
+              <p class="text-xs text-slate-400">Use a mesma <strong>Sync Key</strong> no PC e no celular para manter ranges e estatísticas alinhados.</p>
+            </div>
+            <span id="sync-status-badge" class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-slate-700/60 text-slate-300 border border-slate-600">Offline / Local</span>
+          </div>
+
+          <div class="grid grid-cols-1 gap-3">
+            <div>
+              <label class="text-[11px] font-bold uppercase text-slate-300 block mb-1">Sync Key (chave única)</label>
+              <input id="sync-key" type="text" placeholder="ex: meu-pokerlab-2026" class="w-full bg-hnBg border border-hnBorder rounded-lg px-3 py-2 text-sm font-mono text-white focus:outline-none focus:border-emerald-500">
+            </div>
+            <div>
+              <label class="text-[11px] font-bold uppercase text-slate-300 block mb-1">Supabase Project URL (opcional)</label>
+              <input id="sync-url" type="url" placeholder="https://xxxxxxxxxxxx.supabase.co" class="w-full bg-hnBg border border-hnBorder rounded-lg px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-emerald-500">
+            </div>
+            <div>
+              <label class="text-[11px] font-bold uppercase text-slate-300 block mb-1">Supabase Anon Public Key (opcional)</label>
+              <input id="sync-anon" type="password" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full bg-hnBg border border-hnBorder rounded-lg px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-emerald-500">
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button id="btn-sync-auto" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow transition">🔄 Sincronizar agora</button>
+            <button id="btn-sync-push" class="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold shadow transition">⬆ Enviar para nuvem</button>
+            <button id="btn-sync-pull" class="px-4 py-2 rounded-lg bg-hnPanelAlt hover:bg-slate-700 border border-hnBorder text-slate-200 text-xs font-bold transition">⬇ Baixar da nuvem</button>
+          </div>
+
+          <div class="text-[11px] font-mono text-slate-400 bg-hnBg border border-hnBorder rounded-lg p-3 flex flex-wrap items-center justify-between gap-2">
+            <span>Última atualização local: <strong id="sync-local-ts" class="text-slate-200">—</strong></span>
+            <span>Último sync nuvem: <strong id="sync-last-ts" class="text-emerald-400">Nunca</strong></span>
+          </div>
+        </div>
+
+        <!-- Local JSON Backup + SQL Snippet -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="bg-hnPanel border border-hnBorder rounded-2xl p-4 sm:p-5 space-y-3">
+            <h3 class="text-sm font-extrabold text-white">💾 Backup Local (.json)</h3>
+            <p class="text-xs text-slate-400">Sincronização manual sem precisar configurar banco de dados: exporte no PC, envie para o celular e importe.</p>
+            <div class="flex flex-wrap gap-2">
+              <button id="btn-cloud-export-json" class="flex-1 px-3 py-2 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 text-xs font-bold transition">⬇ Exportar JSON</button>
+              <label class="flex-1 px-3 py-2 rounded-lg bg-hnPanelAlt hover:bg-slate-700 border border-hnBorder text-slate-200 text-xs font-bold text-center cursor-pointer transition">
+                ⬆ Importar JSON
+                <input id="input-cloud-import-json" type="file" accept=".json" class="hidden">
+              </label>
+            </div>
+          </div>
+
+          <div class="bg-hnPanel border border-hnBorder rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-sky-300">SQL para Supabase (tabela `pokerlab_sync`)</h3>
+              <button id="btn-copy-sql" class="px-2.5 py-1 rounded bg-sky-600/20 hover:bg-sky-600/30 border border-sky-500/40 text-sky-300 text-[11px] font-bold">Copiar SQL</button>
+            </div>
+            <pre id="sql-snippet" class="bg-hnBg border border-hnBorder rounded-lg p-3 text-[11px] font-mono text-slate-300 overflow-x-auto leading-relaxed">create table if not exists public.pokerlab_sync (
+  sync_key text primary key,
+  payload jsonb not null,
+  updated_at timestamptz not null default now()
+);</pre>
+          </div>
+        </div>
       </div>
     </section>
   </main>
@@ -619,23 +736,23 @@
 
   <script>
     (function () {
-      const SIMS_KEY = 'pokerlab_v3_sims';
-      const STATS_KEY = 'pokerlab_v3_stats';
-      const LEAKS_KEY = 'pokerlab_v3_leaks';
+      const SIMS_KEY = 'pokerlab_v4_sims';
+      const STATS_KEY = 'pokerlab_v4_stats';
+      const LEAKS_KEY = 'pokerlab_v4_leaks';
+      const SYNC_KEY = 'pokerlab_v4_sync';
+      const META_KEY = 'pokerlab_v4_meta';
 
-      // Ordem exata 8-max no sentido horário
       const POS_8MAX = ['UTG', 'UTG1', 'LJ', 'HJ', 'CO', 'BU', 'SB', 'BB'];
 
-      // Âncoras visuais ao redor da mesa oval (índice 0 = assento inferior/Hero ou rotacionado)
       const SEAT_SLOTS = [
-        { cls: 'bottom-[-34px] left-1/2 -translate-x-1/2', chipCls: 'bottom-[52px] left-1/2 -translate-x-1/2', cardsCls: '-top-[48px] left-1/2 -translate-x-1/2' },       // 0: Bottom (Hero)
-        { cls: 'bottom-[16%] left-[-12px] sm:left-[2%]',   chipCls: 'bottom-[18%] left-[96px]',                  cardsCls: '-top-[36px] left-2' },                        // 1: Lower-Left
-        { cls: 'top-[48%] -translate-y-1/2 left-[-18px] sm:left-[-12px]', chipCls: 'top-1/2 -translate-y-1/2 left-[104px]', cardsCls: '-top-[36px] left-2' },          // 2: Mid-Left
-        { cls: 'top-[14%] left-[4%] sm:left-[8%]',          chipCls: 'top-[54px] left-[54px]',                    cardsCls: '-top-[36px] left-2' },                        // 3: Upper-Left
-        { cls: 'top-[-34px] left-1/2 -translate-x-1/2',    chipCls: 'top-[52px] left-1/2 -translate-x-1/2',       cardsCls: '-top-[36px] left-1/2 -translate-x-1/2' },    // 4: Top
-        { cls: 'top-[14%] right-[4%] sm:right-[8%]',       chipCls: 'top-[54px] right-[54px]',                   cardsCls: '-top-[36px] right-2' },                       // 5: Upper-Right
-        { cls: 'top-[48%] -translate-y-1/2 right-[-18px] sm:right-[-12px]', chipCls: 'top-1/2 -translate-y-1/2 right-[104px]', cardsCls: '-top-[36px] right-2' },       // 6: Mid-Right
-        { cls: 'bottom-[16%] right-[-12px] sm:right-[2%]',  chipCls: 'bottom-[18%] right-[96px]',                 cardsCls: '-top-[36px] right-2' }                        // 7: Lower-Right
+        { cls: 'bottom-[-34px] left-1/2 -translate-x-1/2', chipCls: 'bottom-[52px] left-1/2 -translate-x-1/2', cardsCls: '-top-[48px] left-1/2 -translate-x-1/2' },
+        { cls: 'bottom-[16%] left-[-10px] sm:left-[2%]',   chipCls: 'bottom-[18%] left-[92px]',                  cardsCls: '-top-[34px] left-2' },
+        { cls: 'top-[48%] -translate-y-1/2 left-[-16px] sm:left-[-12px]', chipCls: 'top-1/2 -translate-y-1/2 left-[100px]', cardsCls: '-top-[34px] left-2' },
+        { cls: 'top-[14%] left-[4%] sm:left-[8%]',          chipCls: 'top-[52px] left-[52px]',                    cardsCls: '-top-[34px] left-2' },
+        { cls: 'top-[-34px] left-1/2 -translate-x-1/2',    chipCls: 'top-[52px] left-1/2 -translate-x-1/2',       cardsCls: '-top-[34px] left-1/2 -translate-x-1/2' },
+        { cls: 'top-[14%] right-[4%] sm:right-[8%]',       chipCls: 'top-[52px] right-[52px]',                   cardsCls: '-top-[34px] right-2' },
+        { cls: 'top-[48%] -translate-y-1/2 right-[-16px] sm:right-[-12px]', chipCls: 'top-1/2 -translate-y-1/2 right-[100px]', cardsCls: '-top-[34px] right-2' },
+        { cls: 'bottom-[16%] right-[-10px] sm:right-[2%]',  chipCls: 'bottom-[18%] right-[92px]',                 cardsCls: '-top-[34px] right-2' }
       ];
 
       const RANKS = ['A', 'K', 'Q', 'J', 'T', '9', '8', '7', '6', '5', '4', '3', '2'];
@@ -653,9 +770,9 @@
         { name: 'Cinza (Fold)', hex: '#475569' }
       ];
       const MTT_BENCHMARKS = {
-        vanilla_mid:   { label: 'MTT Vanilla (50–500)', itm: [14, 22], ft: [3, 7],    roi: [10, 25] },
+        vanilla_mid:   { label: 'MTT Vanilla (50–500)', itm: [14, 22], ft: [3, 7],     roi: [10, 25] },
         vanilla_large: { label: 'MTT Vanilla (1k–5k+)', itm: [11, 18], ft: [0.5, 2.5], roi: [10, 40] },
-        pko_mid:       { label: 'PKO (50–500)',         itm: [20, 32], ft: [3, 7],    roi: [10, 25] },
+        pko_mid:       { label: 'PKO (50–500)',         itm: [20, 32], ft: [3, 7],     roi: [10, 25] },
         pko_large:     { label: 'PKO (1k–5k+)',         itm: [18, 28], ft: [0.5, 2.5], roi: [15, 45] }
       };
 
@@ -721,11 +838,8 @@
             const prefix = line.slice(0, idx).trim();
             const m = matchAction(prefix);
             if (m) { actId = m; part = line.slice(idx + 1); }
-            else if (/^[A-Za-z0-9_% -]+$/.test(prefix) && !/^[2-9TJQKA]/.test(prefix)) {
-              errors.push(`Ação "${prefix}" não encontrada.`); continue;
-            }
           }
-          if (!actId) { errors.push('Selecione uma ação.'); continue; }
+          if (!actId) { errors.push('Selecione uma ação no pincel.'); continue; }
           for (const tok of part.split(',').map(t => t.trim()).filter(Boolean)) {
             let weight = 100, spec = tok;
             if (tok.includes(':')) {
@@ -756,6 +870,7 @@
           {
             id: 'sim-8max-bu-open',
             title: 'BU Open — 8-Max (Fold até BU)',
+            format: 'Vanilla', field: 'Pequeno/Médio',
             street: 'Preflop', heroPos: 'BU', villainPos: 'BB', stack: 25, pot: 2.5, potOdds: '—', board: '',
             folded: ['UTG', 'UTG1', 'LJ', 'HJ', 'CO'],
             bets: { SB: 0.5, BB: 1.0 },
@@ -776,6 +891,7 @@
           {
             id: 'sim-8max-bb-vs-utg',
             title: 'BB vs UTG Open 2bb — 8-Max',
+            format: 'Vanilla', field: 'Grande',
             street: 'Preflop', heroPos: 'BB', villainPos: 'UTG', stack: 30, pot: 4.5, potOdds: '2.8 to 1', board: '',
             folded: ['UTG1', 'LJ', 'HJ', 'CO', 'BU', 'SB'],
             bets: { UTG: 2.0, BB: 1.0 },
@@ -795,12 +911,13 @@
             }
           },
           {
-            id: 'sim-8max-co-vs-3bet',
-            title: 'CO vs BU 3-Bet — 8-Max',
+            id: 'sim-8max-co-vs-3bet-pko',
+            title: 'CO vs BU 3-Bet (PKO) — 8-Max',
+            format: 'PKO', field: 'Grande',
             street: 'Preflop', heroPos: 'CO', villainPos: 'BU', stack: 35, pot: 12.5, potOdds: '2.3 to 1', board: '',
             folded: ['UTG', 'UTG1', 'LJ', 'HJ', 'SB', 'BB'],
             bets: { CO: 2.2, BU: 6.5 },
-            notes: 'CO abriu 2.2bb, BU deu 3-bet para 6.5bb. Em posição relativa (mas OOP vs BU), defendemos pares médios, suited broadways e 4-betamos topo/bluffs.',
+            notes: 'Em PKO cobrindo o vilão, há incentivo extra para 4-bet jam com valor e bloqueadores.',
             actions: [
               { id: 'fold', label: 'Fold', color: '#475569' },
               { id: 'call', label: 'Call', color: '#16a34a' },
@@ -822,27 +939,69 @@
         sims: [],
         stats: { total: 0, correct: 0, streak: 0, bestStreak: 0, byStreet: {}, bySim: {} },
         leaks: [],
+        meta: { updatedAt: new Date().toISOString() },
+        sync: { key: '', url: '', anon: '', lastSync: null },
         activeTab: 'table',
         currentSim: null, currentHand: null, answered: false,
         edId: null, edActions: [], edMatrix: {}, edBrush: null, isPainting: false
       };
 
+      const touchUpdatedAt = () => {
+        state.meta.updatedAt = new Date().toISOString();
+        try { localStorage.setItem(META_KEY, JSON.stringify(state.meta)); } catch {}
+        updateSyncMetaUI();
+      };
+
       function loadAll() {
-        try { const s = JSON.parse(localStorage.getItem(SIMS_KEY) || 'null'); state.sims = Array.isArray(s) && s.length ? s : getDefaultSims(); } catch { state.sims = getDefaultSims(); }
+        try {
+          const s = JSON.parse(localStorage.getItem(SIMS_KEY) || 'null');
+          state.sims = Array.isArray(s) && s.length ? s : getDefaultSims();
+        } catch { state.sims = getDefaultSims(); }
         try { const st = JSON.parse(localStorage.getItem(STATS_KEY) || 'null'); if (st) state.stats = { ...state.stats, ...st }; } catch {}
         try { const lk = JSON.parse(localStorage.getItem(LEAKS_KEY) || 'null'); if (Array.isArray(lk)) state.leaks = lk; } catch {}
+        try { const mt = JSON.parse(localStorage.getItem(META_KEY) || 'null'); if (mt && mt.updatedAt) state.meta = mt; } catch {}
+        try { const sy = JSON.parse(localStorage.getItem(SYNC_KEY) || 'null'); if (sy) state.sync = { ...state.sync, ...sy }; } catch {}
       }
-      const saveSims = () => { try { localStorage.setItem(SIMS_KEY, JSON.stringify(state.sims)); } catch {} };
-      const saveStats = () => { try { localStorage.setItem(STATS_KEY, JSON.stringify(state.stats)); } catch {} };
-      const saveLeaks = () => { try { localStorage.setItem(LEAKS_KEY, JSON.stringify(state.leaks)); } catch {} };
+      const saveSims = () => { try { localStorage.setItem(SIMS_KEY, JSON.stringify(state.sims)); } catch {} touchUpdatedAt(); };
+      const saveStats = () => { try { localStorage.setItem(STATS_KEY, JSON.stringify(state.stats)); } catch {} touchUpdatedAt(); };
+      const saveLeaks = () => { try { localStorage.setItem(LEAKS_KEY, JSON.stringify(state.leaks)); } catch {} touchUpdatedAt(); };
+      const saveSyncCfg = () => { try { localStorage.setItem(SYNC_KEY, JSON.stringify(state.sync)); } catch {} };
+
+      function getFullPayload() {
+        return {
+          version: 'v4',
+          updatedAt: state.meta.updatedAt || new Date().toISOString(),
+          sims: state.sims,
+          stats: state.stats,
+          leaks: state.leaks
+        };
+      }
+
+      function applyFullPayload(p) {
+        if (!p || !Array.isArray(p.sims)) throw new Error('Payload inválido');
+        state.sims = p.sims;
+        if (p.stats) state.stats = { ...state.stats, ...p.stats };
+        if (Array.isArray(p.leaks)) state.leaks = p.leaks;
+        state.meta.updatedAt = p.updatedAt || new Date().toISOString();
+        localStorage.setItem(SIMS_KEY, JSON.stringify(state.sims));
+        localStorage.setItem(STATS_KEY, JSON.stringify(state.stats));
+        localStorage.setItem(LEAKS_KEY, JSON.stringify(state.leaks));
+        localStorage.setItem(META_KEY, JSON.stringify(state.meta));
+        updateMiniTopHUD();
+        populateSimFilter();
+        renderEdList();
+        if (state.sims.length) loadIntoEditor(state.sims[0].id);
+        renderHUD();
+        updateSyncMetaUI();
+      }
 
       let toastTimer;
       function toast(msg, isErr = false) {
         const el = document.getElementById('toast'), inner = document.getElementById('toast-inner');
         inner.textContent = msg;
-        inner.className = `px-4 py-2.5 rounded-lg border shadow-2xl text-xs font-semibold ${isErr ? 'bg-rose-950 border-rose-500/50 text-rose-200' : 'bg-hnPanel border-sky-500/50 text-sky-300'}`;
+        inner.className = `px-4 py-2.5 rounded-lg border shadow-2xl text-xs font-semibold ${isErr ? 'bg-rose-950 border-rose-500/50 text-rose-200' : 'bg-hnPanel border-emerald-500/50 text-emerald-300'}`;
         el.classList.remove('hidden'); requestAnimationFrame(() => el.classList.remove('translate-y-3', 'opacity-0'));
-        clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.classList.add('translate-y-3', 'opacity-0'); setTimeout(() => el.classList.add('hidden'), 300); }, 2500);
+        clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.classList.add('translate-y-3', 'opacity-0'); setTimeout(() => el.classList.add('hidden'), 300); }, 2800);
       }
 
       function confirmDialog(title, msg, onOk) {
@@ -858,14 +1017,17 @@
         state.activeTab = tab;
         document.querySelectorAll('.nav-tab').forEach(b => {
           const active = b.dataset.tab === tab;
-          b.className = active ? 'nav-tab px-3 py-1.5 rounded-md text-xs font-semibold transition flex items-center gap-1.5 bg-sky-600 text-white shadow' : 'nav-tab px-3 py-1.5 rounded-md text-xs font-semibold transition flex items-center gap-1.5 text-slate-400 hover:text-white hover:bg-hnPanelAlt';
+          b.className = active
+            ? 'nav-tab whitespace-nowrap px-3 py-1.5 rounded-md text-xs font-semibold transition flex items-center gap-1.5 bg-emerald-600 text-white shadow'
+            : 'nav-tab whitespace-nowrap px-3 py-1.5 rounded-md text-xs font-semibold transition flex items-center gap-1.5 text-slate-400 hover:text-white hover:bg-hnPanelAlt';
         });
-        document.getElementById('tab-table').classList.toggle('hidden', tab !== 'table');
-        document.getElementById('tab-editor').classList.toggle('hidden', tab !== 'editor');
-        document.getElementById('tab-hud').classList.toggle('hidden', tab !== 'hud');
+        ['table', 'editor', 'hud', 'cloud'].forEach(id => {
+          document.getElementById(`tab-${id}`).classList.toggle('hidden', tab !== id);
+        });
         if (tab === 'table') { populateSimFilter(); if (!state.currentSim) dealHand(); }
         if (tab === 'editor') renderEdList();
         if (tab === 'hud') renderHUD();
+        if (tab === 'cloud') updateSyncMetaUI();
       }
 
       function cardHTML(rank, suitKey, size = 'md') {
@@ -926,7 +1088,6 @@
         document.getElementById('top-streak').textContent = streak;
       }
 
-      // 8-Max Rotated Seats Rendering
       function render8MaxSeats(sim, heroCardsHTML) {
         const heroIdx = Math.max(0, POS_8MAX.indexOf(sim.heroPos));
         const foldedSet = new Set(sim.folded || []);
@@ -943,11 +1104,8 @@
           const dealerHTML = pos === 'BU' ? `<span class="dealer-chip absolute -top-2 -right-2 w-5 h-5 rounded-full text-[10px] font-black flex items-center justify-center">D</span>` : '';
 
           let cardsLayer = '';
-          if (isHero) {
-            cardsLayer = `<div class="absolute ${slot.cardsCls} flex items-center gap-0.5 z-20">${heroCardsHTML}</div>`;
-          } else if (!isFolded) {
-            cardsLayer = `<div class="absolute ${slot.cardsCls} flex items-center -space-x-2 z-10"><div class="card-back w-6 h-9 rounded-[3px]"></div><div class="card-back w-6 h-9 rounded-[3px]"></div></div>`;
-          }
+          if (isHero) cardsLayer = `<div class="absolute ${slot.cardsCls} flex items-center gap-0.5 z-20">${heroCardsHTML}</div>`;
+          else if (!isFolded) cardsLayer = `<div class="absolute ${slot.cardsCls} flex items-center -space-x-2 z-10"><div class="card-back w-5 h-8 sm:w-6 sm:h-9 rounded-[3px]"></div><div class="card-back w-5 h-8 sm:w-6 sm:h-9 rounded-[3px]"></div></div>`;
 
           const chipLayer = (!isFolded && betVal && Number(betVal) > 0)
             ? `<div class="bet-chip absolute ${slot.chipCls} px-2 py-0.5 rounded-full text-[10px] font-mono font-bold text-amber-300 z-20">${Number(betVal).toFixed(1)}</div>`
@@ -956,10 +1114,10 @@
           return `
             <div class="absolute ${slot.cls} z-20">
               ${cardsLayer}
-              <div class="${pillCls} relative rounded-xl px-3.5 py-1.5 min-w-[96px] text-center">
+              <div class="${pillCls} relative rounded-xl px-2.5 sm:px-3.5 py-1.5 min-w-[78px] sm:min-w-[96px] text-center">
                 ${dealerHTML}
-                <div class="text-[11px] font-extrabold tracking-wide ${isHero ? 'text-sky-300' : (isFolded ? 'text-slate-500' : 'text-amber-300')}">${pos}</div>
-                <div class="text-[11px] font-mono font-bold text-slate-200">${sim.stack} <span class="text-[9px] text-slate-400 font-normal">bb</span></div>
+                <div class="text-[10px] sm:text-[11px] font-extrabold tracking-wide ${isHero ? 'text-sky-300' : (isFolded ? 'text-slate-500' : 'text-amber-300')}">${pos}</div>
+                <div class="text-[10px] sm:text-[11px] font-mono font-bold text-slate-200">${sim.stack} <span class="text-[9px] text-slate-400 font-normal">bb</span></div>
                 ${isFolded ? `<div class="text-[8px] font-mono uppercase text-slate-500 tracking-wider">FOLDED</div>` : ''}
               </div>
             </div>
@@ -968,7 +1126,6 @@
         }).join('');
       }
 
-      // Table Drill
       function populateSimFilter() {
         const st = document.getElementById('tr-filter-street').value, sel = document.getElementById('tr-filter-sim'), cur = sel.value;
         const list = st === 'Todas' ? state.sims : state.sims.filter(s => s.street === st);
@@ -991,6 +1148,7 @@
         state.currentSim = sim; state.currentHand = hand; state.answered = false;
 
         document.getElementById('tbl-street-badge').textContent = sim.street.toUpperCase();
+        document.getElementById('tbl-format-badge').textContent = (sim.format || 'Vanilla').toUpperCase();
         document.getElementById('tbl-sim-title').textContent = sim.title;
         document.getElementById('tbl-hero-badge').textContent = `Hero: ${sim.heroPos}`;
         document.getElementById('tbl-spr-badge').textContent = `SPR: ${sim.pot > 0 ? (sim.stack / sim.pot).toFixed(1) : '—'}x`;
@@ -998,17 +1156,14 @@
         document.getElementById('tbl-pot-odds').textContent = sim.potOdds || '—';
 
         const [c1, c2, kind] = randomSuits(hand);
-        const heroCardsHTML = cardHTML(c1.rank, c1.suit, 'lg') + cardHTML(c2.rank, c2.suit, 'lg');
-        render8MaxSeats(sim, heroCardsHTML);
+        render8MaxSeats(sim, cardHTML(c1.rank, c1.suit, 'lg') + cardHTML(c2.rank, c2.suit, 'lg'));
 
-        const bCards = parseBoard(sim.board);
-        document.getElementById('tbl-board-cards').innerHTML = bCards.map(c => cardHTML(c.rank, c.suit, 'md')).join('');
-
+        document.getElementById('tbl-board-cards').innerHTML = parseBoard(sim.board).map(c => cardHTML(c.rank, c.suit, 'md')).join('');
         document.getElementById('tbl-hand-text').textContent = hand;
         document.getElementById('tbl-hand-kind').textContent = kind;
 
         const bar = document.getElementById('tbl-action-bar');
-        bar.innerHTML = sim.actions.map((a, i) => `<button data-act="${a.id}" class="tr-act-btn px-4 py-2 rounded-lg font-bold text-xs text-white border transition active:scale-95 shadow flex items-center gap-2" style="background-color:${a.color}2e; border-color:${a.color}"><span>${a.label}</span><kbd class="text-[9px] font-mono px-1 py-0.5 rounded bg-black/40">${i + 1}</kbd></button>`).join('');
+        bar.innerHTML = sim.actions.map((a, i) => `<button data-act="${a.id}" class="tr-act-btn px-4 py-2 rounded-lg font-bold text-xs text-white border transition active:scale-95 shadow flex items-center gap-2" style="background-color:${a.color}33; border-color:${a.color}"><span>${a.label}</span><kbd class="text-[9px] font-mono px-1 py-0.5 rounded bg-black/40">${i + 1}</kbd></button>`).join('');
         bar.querySelectorAll('.tr-act-btn').forEach(b => b.addEventListener('click', () => submitAnswer(b.dataset.act)));
 
         document.getElementById('popup-hand-badge').textContent = hand;
@@ -1048,7 +1203,7 @@
         const fb = document.getElementById('popup-feedback');
         if (isWin && !isMixed) {
           fb.className = 'rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-3 text-left';
-          fb.innerHTML = `<div class="text-sm font-extrabold text-emerald-400">✓ Ação Correta!</div><p class="text-[11px] text-slate-300 mt-0.5">Você escolheu <strong>${chosenAct.label}</strong> (${Math.round(chosenFreq)}%).`;
+          fb.innerHTML = `<div class="text-sm font-extrabold text-emerald-400">✓ Ação Correta!</div><p class="text-[11px] text-slate-300 mt-0.5">Você escolheu <strong>${chosenAct.label}</strong> (${Math.round(chosenFreq)}%).</p>`;
         } else if (isMixed) {
           fb.className = 'rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-left';
           fb.innerHTML = `<div class="text-sm font-extrabold text-amber-400">~ Mixed Aceita</div><p class="text-[11px] text-slate-300 mt-0.5">${chosenAct.label} (${Math.round(chosenFreq)}%). Predominante: <strong>${bestAct.label}</strong> (${Math.round(bestFreq)}%).</p>`;
@@ -1076,7 +1231,7 @@
       function renderEdList() {
         const q = document.getElementById('ed-search').value.trim().toLowerCase(), st = document.getElementById('ed-filter-street').value;
         const filtered = state.sims.filter(s => (st === 'Todas' || s.street === st) && (!q || s.title.toLowerCase().includes(q) || s.heroPos.toLowerCase().includes(q)));
-        document.getElementById('ed-sim-list').innerHTML = filtered.length ? filtered.map(s => `<div data-id="${s.id}" class="ed-item p-2.5 rounded-lg border cursor-pointer transition ${state.edId === s.id ? 'bg-sky-500/10 border-sky-500/50 text-white' : 'bg-hnBg border-hnBorder hover:border-slate-500 text-slate-300'}"><div class="flex items-center justify-between gap-2"><span class="text-xs font-bold truncate">${s.title}</span><span class="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-hnPanelAlt text-sky-300 border border-hnBorder">${s.street}</span></div><div class="text-[10px] font-mono text-slate-400 mt-1">Hero: ${s.heroPos} • ${s.stack}bb • Pot ${s.pot}bb</div></div>`).join('') : `<p class="text-xs text-slate-500 text-center py-6">Nenhum resultado.</p>`;
+        document.getElementById('ed-sim-list').innerHTML = filtered.length ? filtered.map(s => `<div data-id="${s.id}" class="ed-item p-2.5 rounded-lg border cursor-pointer transition ${state.edId === s.id ? 'bg-emerald-500/10 border-emerald-500/50 text-white' : 'bg-hnBg border-hnBorder hover:border-slate-500 text-slate-300'}"><div class="flex items-center justify-between gap-2"><span class="text-xs font-bold truncate">${s.title}</span><span class="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-hnPanelAlt text-emerald-300 border border-hnBorder">${s.street}</span></div><div class="text-[10px] font-mono text-slate-400 mt-1">${s.format || 'Vanilla'} • Hero: ${s.heroPos} • ${s.stack}bb</div></div>`).join('') : `<p class="text-xs text-slate-500 text-center py-6">Nenhum resultado.</p>`;
         document.querySelectorAll('.ed-item').forEach(el => el.addEventListener('click', () => loadIntoEditor(el.dataset.id)));
       }
 
@@ -1086,6 +1241,8 @@
         document.getElementById('btn-ed-duplicate').classList.add('hidden'); document.getElementById('btn-ed-delete').classList.add('hidden');
         ['ed-title', 'ed-pot-odds', 'ed-board', 'ed-notes', 'upi-input'].forEach(id => document.getElementById(id).value = '');
         document.getElementById('upi-preview-box').classList.add('hidden');
+        document.getElementById('ed-format').value = 'Vanilla';
+        document.getElementById('ed-field').value = 'Pequeno/Médio';
         document.getElementById('ed-street').value = 'Preflop'; document.getElementById('ed-hero-pos').value = 'BU'; document.getElementById('ed-villain-pos').value = 'BB';
         document.getElementById('ed-stack').value = '25'; document.getElementById('ed-pot').value = '3.5';
         buildEditorSeatControls([], { SB: 0.5, BB: 1.0 });
@@ -1099,7 +1256,10 @@
         state.edId = s.id;
         document.getElementById('ed-heading').textContent = `Editando: ${s.title}`;
         document.getElementById('btn-ed-duplicate').classList.remove('hidden'); document.getElementById('btn-ed-delete').classList.remove('hidden');
-        document.getElementById('ed-title').value = s.title; document.getElementById('ed-street').value = s.street; document.getElementById('ed-pot-odds').value = s.potOdds || '';
+        document.getElementById('ed-title').value = s.title;
+        document.getElementById('ed-format').value = s.format || 'Vanilla';
+        document.getElementById('ed-field').value = s.field || 'Pequeno/Médio';
+        document.getElementById('ed-street').value = s.street; document.getElementById('ed-pot-odds').value = s.potOdds || '';
         document.getElementById('ed-hero-pos').value = s.heroPos; document.getElementById('ed-villain-pos').value = s.villainPos || '';
         document.getElementById('ed-stack').value = s.stack; document.getElementById('ed-pot').value = s.pot;
         document.getElementById('ed-board').value = s.board || ''; document.getElementById('ed-notes').value = s.notes || '';
@@ -1207,7 +1367,115 @@
         }).join('');
       }
 
-      // Events
+      // JSON Export / Import helpers
+      function exportBackupJSON() {
+        const blob = new Blob([JSON.stringify(getFullPayload(), null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob), a = document.createElement('a');
+        a.href = url; a.download = 'pokerlab_v4_backup.json'; a.click(); URL.revokeObjectURL(url);
+        toast('Backup JSON exportado!');
+      }
+
+      function handleImportJSON(file) {
+        if (!file) return;
+        const r = new FileReader();
+        r.onload = () => {
+          try {
+            const p = JSON.parse(r.result);
+            if (Array.isArray(p)) {
+              state.sims = p; saveSims(); renderEdList(); populateSimFilter();
+              if (state.sims.length) loadIntoEditor(state.sims[0].id);
+            } else {
+              applyFullPayload(p);
+            }
+            toast('Backup JSON importado com sucesso!');
+          } catch { toast('Arquivo JSON inválido.', true); }
+        };
+        r.readAsText(file);
+      }
+
+      // Cloud Sync (Supabase REST)
+      function updateSyncMetaUI() {
+        document.getElementById('sync-local-ts').textContent = state.meta.updatedAt ? new Date(state.meta.updatedAt).toLocaleString('pt-BR') : '—';
+        document.getElementById('sync-last-ts').textContent = state.sync.lastSync ? new Date(state.sync.lastSync).toLocaleString('pt-BR') : 'Nunca';
+        const badge = document.getElementById('sync-status-badge');
+        const configured = Boolean(state.sync.key && state.sync.url && state.sync.anon);
+        badge.textContent = configured ? 'Supabase Configurado' : 'Offline / Local';
+        badge.className = configured
+          ? 'px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40'
+          : 'px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-slate-700/60 text-slate-300 border border-slate-600';
+      }
+
+      function readSyncInputs() {
+        state.sync.key = document.getElementById('sync-key').value.trim();
+        state.sync.url = document.getElementById('sync-url').value.trim().replace(/\/$/, '');
+        state.sync.anon = document.getElementById('sync-anon').value.trim();
+        saveSyncCfg();
+        updateSyncMetaUI();
+        if (!state.sync.key || !state.sync.url || !state.sync.anon) {
+          toast('Preencha Sync Key, Supabase URL e Anon Key para usar a nuvem (ou use Backup JSON abaixo).', true);
+          return false;
+        }
+        return true;
+      }
+
+      async function cloudPush() {
+        if (!readSyncInputs()) return;
+        try {
+          const payload = getFullPayload();
+          const res = await fetch(`${state.sync.url}/rest/v1/pokerlab_sync`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'apikey': state.sync.anon,
+              'Authorization': `Bearer ${state.sync.anon}`,
+              'Prefer': 'resolution=merge-duplicates,return=minimal'
+            },
+            body: JSON.stringify({ sync_key: state.sync.key, payload, updated_at: payload.updatedAt })
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          state.sync.lastSync = new Date().toISOString(); saveSyncCfg(); updateSyncMetaUI();
+          toast('Dados enviados para a nuvem!');
+        } catch (err) { toast(`Erro ao enviar: ${err.message}`, true); }
+      }
+
+      async function cloudPull() {
+        if (!readSyncInputs()) return null;
+        try {
+          const res = await fetch(`${state.sync.url}/rest/v1/pokerlab_sync?sync_key=eq.${encodeURIComponent(state.sync.key)}&select=payload,updated_at`, {
+            headers: { 'apikey': state.sync.anon, 'Authorization': `Bearer ${state.sync.anon}` }
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const rows = await res.json();
+          if (!rows.length) { toast('Nenhum dado encontrado para essa Sync Key.', true); return null; }
+          applyFullPayload(rows[0].payload);
+          state.sync.lastSync = new Date().toISOString(); saveSyncCfg(); updateSyncMetaUI();
+          toast('Dados baixados da nuvem!');
+          return rows[0];
+        } catch (err) { toast(`Erro ao baixar: ${err.message}`, true); return null; }
+      }
+
+      async function cloudAutoSync() {
+        if (!readSyncInputs()) return;
+        try {
+          const res = await fetch(`${state.sync.url}/rest/v1/pokerlab_sync?sync_key=eq.${encodeURIComponent(state.sync.key)}&select=payload,updated_at`, {
+            headers: { 'apikey': state.sync.anon, 'Authorization': `Bearer ${state.sync.anon}` }
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const rows = await res.json();
+          if (!rows.length) return cloudPush();
+          const remoteTime = new Date(rows[0].updated_at || 0).getTime();
+          const localTime = new Date(state.meta.updatedAt || 0).getTime();
+          if (remoteTime > localTime) {
+            applyFullPayload(rows[0].payload);
+            state.sync.lastSync = new Date().toISOString(); saveSyncCfg(); updateSyncMetaUI();
+            toast('Sincronizado (nuvem mais recente aplicada).');
+          } else {
+            await cloudPush();
+          }
+        } catch (err) { toast(`Erro no sync: ${err.message}`, true); }
+      }
+
+      // Event Listeners
       document.addEventListener('mouseup', () => { state.isPainting = false; });
       document.querySelectorAll('.nav-tab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
       document.getElementById('tr-filter-street').addEventListener('change', () => { populateSimFilter(); dealHand(); });
@@ -1259,7 +1527,10 @@
         const bets = {};
         document.querySelectorAll('.ed-bet-inp').forEach(inp => { const v = parseFloat(inp.value) || 0; if (v > 0) bets[inp.dataset.pos] = v; });
         const obj = {
-          id: state.edId || `sim-${Date.now()}`, title, street: document.getElementById('ed-street').value,
+          id: state.edId || `sim-${Date.now()}`, title,
+          format: document.getElementById('ed-format').value,
+          field: document.getElementById('ed-field').value,
+          street: document.getElementById('ed-street').value,
           potOdds: document.getElementById('ed-pot-odds').value.trim(), heroPos: document.getElementById('ed-hero-pos').value,
           villainPos: document.getElementById('ed-villain-pos').value, stack: parseFloat(document.getElementById('ed-stack').value) || 25,
           pot: parseFloat(document.getElementById('ed-pot').value) || 3.5, board: document.getElementById('ed-board').value.trim(),
@@ -1287,21 +1558,20 @@
         });
       });
 
-      document.getElementById('btn-export-json').addEventListener('click', () => {
-        const blob = new Blob([JSON.stringify(state.sims, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = 'pokerlab_v3_8max.json'; a.click(); URL.revokeObjectURL(url); toast('Lote exportado!');
-      });
+      document.getElementById('btn-export-json').addEventListener('click', exportBackupJSON);
+      document.getElementById('input-import-json').addEventListener('change', e => { handleImportJSON(e.target.files[0]); e.target.value = ''; });
+      document.getElementById('btn-cloud-export-json').addEventListener('click', exportBackupJSON);
+      document.getElementById('input-cloud-import-json').addEventListener('change', e => { handleImportJSON(e.target.files[0]); e.target.value = ''; });
 
-      document.getElementById('input-import-json').addEventListener('change', e => {
-        const f = e.target.files[0]; if (!f) return;
-        const r = new FileReader(); r.onload = () => {
-          try {
-            const p = JSON.parse(r.result); if (!Array.isArray(p)) throw new Error();
-            const map = new Map(state.sims.map(s => [s.id, s])); p.forEach(s => { if (s && s.id && s.title) map.set(s.id, s); });
-            state.sims = Array.from(map.values()); saveSims(); renderEdList(); populateSimFilter();
-            if (state.sims.length) loadIntoEditor(state.sims[0].id); toast('Lote importado!');
-          } catch { toast('JSON inválido.', true); }
-        }; r.readAsText(f); e.target.value = '';
+      document.getElementById('btn-sync-auto').addEventListener('click', cloudAutoSync);
+      document.getElementById('btn-sync-push').addEventListener('click', cloudPush);
+      document.getElementById('btn-sync-pull').addEventListener('click', cloudPull);
+
+      document.getElementById('btn-copy-sql').addEventListener('click', () => {
+        const text = document.getElementById('sql-snippet').textContent;
+        const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); toast('SQL copiado!'); } catch { toast('Não foi possível copiar.', true); }
+        document.body.removeChild(ta);
       });
 
       ['mtt-format', 'mtt-input-itm', 'mtt-input-ft', 'mtt-input-roi'].forEach(id => document.getElementById(id).addEventListener('input', renderMTTComparison));
@@ -1313,7 +1583,15 @@
         });
       });
 
-      loadAll(); buildBoardPicker(); updateMiniTopHUD(); populateSimFilter();
+      // Boot
+      loadAll();
+      document.getElementById('sync-key').value = state.sync.key || '';
+      document.getElementById('sync-url').value = state.sync.url || '';
+      document.getElementById('sync-anon').value = state.sync.anon || '';
+      buildBoardPicker();
+      updateMiniTopHUD();
+      updateSyncMetaUI();
+      populateSimFilter();
       if (state.sims.length) loadIntoEditor(state.sims[0].id); else newInEditor();
       dealHand();
     })();
