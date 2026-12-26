@@ -6,8 +6,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="theme-color" content="#0b0f14">
-  <title>PokerLab Range Trainer v4 — 8-Max MTT</title>
+  <meta name="theme-color" content="#090b0f">
+  <title>PokerLab Range Trainer v5 — 8-Max MTT & ICM</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -32,17 +32,27 @@
     }
   </script>
   <style>
+    :root {
+      --col-raise: #22c55e;
+      --col-call: #3b82f6;
+      --col-3bet: #ef4444;
+      --col-purple: #7c3aed;
+      --col-brown: #7c4a2d;
+      --col-fold: #334155;
+      --cell-empty: #141923;
+    }
+
     body {
       background-color: #090b0f;
       color: #e2e8f0;
       font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
     }
 
-    /* Hide scrollbar on mobile nav while keeping scroll functional */
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* Oval 8-max table styling */
+    /* Oval 8-max poker table */
     .hn-table-rim {
       background: linear-gradient(160deg, #273240 0%, #151b24 50%, #0c1016 100%);
       box-shadow:
@@ -51,12 +61,9 @@
         inset 0 -4px 12px rgba(0, 0, 0, 0.75);
     }
     .hn-table-felt {
-      background:
-        radial-gradient(ellipse at 50% 45%, #163327 0%, #0f241c 58%, #0a1712 100%);
+      background: radial-gradient(ellipse at 50% 45%, #163327 0%, #0f241c 58%, #0a1712 100%);
       border: 2px solid #244a3a;
-      box-shadow:
-        inset 0 0 55px rgba(0, 0, 0, 0.85),
-        inset 0 1px 10px rgba(255, 255, 255, 0.04);
+      box-shadow: inset 0 0 55px rgba(0, 0, 0, 0.85), inset 0 1px 10px rgba(255, 255, 255, 0.04);
     }
 
     /* 4-color deck cards */
@@ -91,18 +98,13 @@
       border-color: #f59e0b;
       box-shadow: 0 0 0 1.5px rgba(245, 158, 11, 0.25), 0 8px 20px rgba(0, 0, 0, 0.75);
     }
-    .seat-folded {
-      opacity: 0.38;
-      border-color: #1f2533;
-      filter: grayscale(0.65);
-    }
+    .seat-folded { opacity: 0.38; border-color: #1f2533; filter: grayscale(0.65); }
 
     .bet-chip {
       background: rgba(9, 11, 15, 0.9);
       border: 1px solid rgba(250, 204, 21, 0.5);
       box-shadow: 0 3px 8px rgba(0, 0, 0, 0.65);
     }
-
     .dealer-chip {
       background: radial-gradient(circle at 35% 30%, #ffffff 0%, #cbd5e1 100%);
       color: #090b0f;
@@ -115,6 +117,7 @@
       grid-template-columns: repeat(13, minmax(0, 1fr));
       gap: 1.5px;
       user-select: none;
+      touch-action: none;
     }
     .matrix-cell {
       aspect-ratio: 1 / 1;
@@ -127,7 +130,7 @@
       cursor: pointer;
       position: relative;
       overflow: hidden;
-      background-color: #141923;
+      background-color: var(--cell-empty);
       border: 1px solid rgba(45, 53, 72, 0.75);
     }
     .matrix-grid-lg .matrix-cell { font-size: 0.68rem; border-radius: 4px; }
@@ -153,10 +156,9 @@
 
   <!-- Top Navigation Header -->
   <header class="sticky top-0 z-40 bg-[#0b0d12]/95 backdrop-blur-md border-b border-hnBorder">
-    <div class="max-w-[1620px] mx-auto px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2.5">
-      <!-- Brand -->
+    <div class="max-w-[1660px] mx-auto px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2.5">
       <div class="flex items-center gap-2.5">
-        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500 to-sky-500 flex items-center justify-center shadow-md shadow-emerald-500/20">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500 via-violet-500 to-amber-600 flex items-center justify-center shadow-md shadow-emerald-500/20">
           <svg class="w-4 h-4 text-slate-950" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
           </svg>
@@ -164,13 +166,12 @@
         <div class="leading-tight">
           <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white">
             PokerLab <span class="text-emerald-400">Range Trainer</span>
-            <span class="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 ml-1">v4 8-Max</span>
+            <span class="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-300 border border-violet-500/30 ml-1">v5 ICM</span>
           </h1>
-          <p class="text-[10px] text-slate-400 font-mono">UTG • UTG1 • LJ • HJ • CO • BU • SB • BB</p>
+          <p class="text-[10px] text-slate-400 font-mono">8-Max • Vanilla / PKO / ICM • Print OCR • Drill 100-400</p>
         </div>
       </div>
 
-      <!-- 4 Main Navigation Tabs (horizontally scrollable on small screens) -->
       <nav class="flex items-center gap-1 bg-hnPanel border border-hnBorder p-1 rounded-lg overflow-x-auto no-scrollbar max-w-full w-full sm:w-auto">
         <button data-tab="table" class="nav-tab whitespace-nowrap px-3 py-1.5 rounded-md text-xs font-semibold transition flex items-center gap-1.5 bg-emerald-600 text-white shadow">
           <span>♠ Mesa / Treino</span>
@@ -186,7 +187,6 @@
         </button>
       </nav>
 
-      <!-- Mini Stats -->
       <div class="hidden lg:flex items-center gap-2 text-[11px] font-mono">
         <div class="px-2.5 py-1 rounded bg-hnPanel border border-hnBorder">
           <span class="text-slate-400">Mãos:</span> <strong id="top-total" class="text-white">0</strong>
@@ -195,27 +195,34 @@
           <span class="text-slate-400">Acerto:</span> <strong id="top-acc" class="text-emerald-400">0%</strong>
         </div>
         <div class="px-2.5 py-1 rounded bg-hnPanel border border-hnBorder">
-          <span class="text-slate-400">Streak:</span> <strong id="top-streak" class="text-amber-400">0</strong>
+          <span class="text-slate-400">Erros:</span> <strong id="top-errors" class="text-rose-400">0</strong>
         </div>
       </div>
     </div>
   </header>
 
-  <!-- Toast Notification -->
+  <!-- Toast -->
   <div id="toast" class="fixed bottom-4 right-4 z-50 hidden transition-all duration-300 translate-y-3 opacity-0">
     <div id="toast-inner" class="px-4 py-2.5 rounded-lg border shadow-2xl text-xs font-semibold bg-hnPanel border-hnBorder text-white"></div>
   </div>
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-[1620px] w-full mx-auto px-3 sm:px-4 py-4">
+  <main class="flex-1 max-w-[1660px] w-full mx-auto px-3 sm:px-4 py-4">
 
     <!-- ==================== ABA 1: MESA / TREINO ==================== -->
-    <section id="tab-table" class="space-y-4">
-      <div class="bg-hnPanel border border-hnBorder rounded-xl px-3 py-2.5 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2.5">
-          <div class="flex items-center gap-1.5">
-            <span class="text-[11px] text-slate-400 font-semibold uppercase">Street:</span>
-            <select id="tr-filter-street" class="bg-hnBg border border-hnBorder text-slate-200 text-xs rounded-md px-2.5 py-1.5 focus:outline-none focus:border-emerald-500">
+    <section id="tab-table" class="space-y-3.5">
+      <!-- Drill / Queue Control Bar -->
+      <div class="bg-hnPanel border border-hnBorder rounded-xl p-3 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-1">
+            <span class="text-[10px] text-slate-400 font-bold uppercase">Spot:</span>
+            <select id="tr-filter-sim" class="bg-hnBg border border-hnBorder text-slate-200 text-xs rounded-md px-2 py-1.5 min-w-[180px]">
+              <option value="all">Todas (Rotação)</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-1">
+            <span class="text-[10px] text-slate-400 font-bold uppercase">Street:</span>
+            <select id="tr-filter-street" class="bg-hnBg border border-hnBorder text-slate-200 text-xs rounded-md px-2 py-1.5">
               <option value="Todas">Todas</option>
               <option value="Preflop">Preflop</option>
               <option value="Flop">Flop</option>
@@ -223,53 +230,112 @@
               <option value="River">River</option>
             </select>
           </div>
-          <div class="flex items-center gap-1.5">
-            <span class="text-[11px] text-slate-400 font-semibold uppercase">Simulação:</span>
-            <select id="tr-filter-sim" class="bg-hnBg border border-hnBorder text-slate-200 text-xs rounded-md px-2.5 py-1.5 focus:outline-none focus:border-emerald-500 min-w-[200px] sm:min-w-[240px]">
-              <option value="all">Todas (Rotação Aleatória)</option>
+          <div class="flex items-center gap-1">
+            <span class="text-[10px] text-slate-400 font-bold uppercase">Fila:</span>
+            <select id="tr-queue-size" class="bg-hnBg border border-hnBorder text-emerald-300 font-mono text-xs rounded-md px-2 py-1.5">
+              <option value="100">100 mãos</option>
+              <option value="200" selected>200 mãos</option>
+              <option value="400">400 mãos</option>
+              <option value="0">Infinito (∞)</option>
             </select>
           </div>
-          <div class="flex items-center gap-1.5">
-            <span class="text-[11px] text-slate-400 font-semibold uppercase">Avaliação:</span>
-            <select id="tr-eval-mode" class="bg-hnBg border border-hnBorder text-slate-200 text-xs rounded-md px-2.5 py-1.5 focus:outline-none focus:border-emerald-500">
-              <option value="primary">Ação Predominante</option>
-              <option value="mixed">Aceitar Mixed (&gt;0%)</option>
+          <div class="flex items-center gap-1">
+            <span class="text-[10px] text-slate-400 font-bold uppercase">Classe:</span>
+            <select id="tr-hand-cat" class="bg-hnBg border border-hnBorder text-slate-200 text-xs rounded-md px-2 py-1.5">
+              <option value="all">Todas</option>
+              <option value="pairs">Pocket Pairs</option>
+              <option value="broadway">Broadway</option>
+              <option value="suited_conn">Suited Connectors</option>
+              <option value="trash_blockers">Trash / Blockers</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-1">
+            <span class="text-[10px] text-slate-400 font-bold uppercase">Modo:</span>
+            <select id="tr-strict-mode" class="bg-hnBg border border-hnBorder text-amber-300 text-xs rounded-md px-2 py-1.5">
+              <option value="fast">Rápido (Dominante / Mix)</option>
+              <option value="strict">Rigoroso (Respeitar 1/2)</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-1">
+            <span class="text-[10px] text-slate-400 font-bold uppercase">Timer:</span>
+            <select id="tr-timer-sec" class="bg-hnBg border border-hnBorder text-slate-200 font-mono text-xs rounded-md px-2 py-1.5">
+              <option value="0">Off</option>
+              <option value="5">5s</option>
+              <option value="10">10s</option>
+              <option value="15">15s</option>
             </select>
           </div>
         </div>
 
-        <button id="btn-next-hand-top" class="px-3.5 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition flex items-center gap-1.5 shadow">
-          <span>Próxima Mão</span>
-          <kbd class="hidden sm:inline px-1.5 py-0.5 text-[9px] font-mono bg-emerald-700 rounded text-emerald-100">Espaço</kbd>
-        </button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-error-drill" class="px-3 py-1.5 rounded-md bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 text-xs font-bold transition flex items-center gap-1.5">
+            <span>🎯 Treinar só meus erros</span>
+            <span id="error-queue-count" class="px-1.5 py-0.5 rounded bg-rose-600 text-white font-mono text-[10px]">0</span>
+          </button>
+          <button id="btn-reset-queue" class="px-2.5 py-1.5 rounded-md bg-hnPanelAlt hover:bg-slate-700 border border-hnBorder text-slate-300 text-xs font-semibold">Reiniciar Fila</button>
+          <button id="btn-next-hand-top" class="px-3.5 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition flex items-center gap-1.5 shadow">
+            <span>Próxima Mão</span>
+            <kbd class="hidden sm:inline px-1.5 py-0.5 text-[9px] font-mono bg-emerald-700 rounded text-emerald-100">Espaço</kbd>
+          </button>
+        </div>
+      </div>
+
+      <!-- Queue Progress Strip -->
+      <div class="bg-hnPanel border border-hnBorder rounded-xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
+        <div class="flex items-center gap-3">
+          <span id="drill-mode-label" class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-bold text-[10px] uppercase">Lote Padrão</span>
+          <span class="text-slate-300">Progresso: <strong id="drill-progress-txt" class="text-white">0 / 200</strong></span>
+          <span class="text-slate-300">Acertos Lote: <strong id="drill-acc-txt" class="text-emerald-400">0%</strong></span>
+        </div>
+        <div class="flex items-center gap-3">
+          <span id="drill-timer-badge" class="px-2 py-0.5 rounded bg-hnBg border border-hnBorder text-amber-300 hidden">⏱ <strong id="drill-timer-val">0</strong>s</span>
+          <div class="w-32 sm:w-48 h-2 rounded-full bg-hnBg border border-hnBorder overflow-hidden">
+            <div id="drill-progress-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width:0%"></div>
+          </div>
+        </div>
       </div>
 
       <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
-        <!-- Left: 8-Max Replayer Table -->
+        <!-- 8-Max Table + ICM Strip + Randomizer 1/2 -->
         <div class="xl:col-span-8 space-y-3">
           <div id="table-empty" class="hidden bg-hnPanel border border-hnBorder rounded-2xl p-12 text-center">
-            <p class="text-slate-300 font-semibold">Nenhuma simulação disponível para este filtro.</p>
-            <p class="text-xs text-slate-500 mt-1">Crie ou ajuste uma simulação na aba "Editor de Simulações".</p>
+            <p class="text-slate-300 font-semibold">Nenhuma mão disponível para este filtro/fila.</p>
+            <p class="text-xs text-slate-500 mt-1">Troque o filtro de classe, saia do modo de erros ou crie um spot no Editor.</p>
           </div>
 
-          <div id="table-wrapper" class="bg-hnPanel border border-hnBorder rounded-2xl p-3 sm:p-5">
-            <!-- Spot Strip -->
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-3 text-xs">
-              <div class="flex flex-wrap items-center gap-2">
+          <div id="table-wrapper" class="bg-hnPanel border border-hnBorder rounded-2xl p-3 sm:p-5 space-y-3">
+            <!-- Header Badges -->
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex flex-wrap items-center gap-1.5">
                 <span id="tbl-street-badge" class="px-2 py-0.5 rounded font-mono font-bold uppercase text-[10px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">PREFLOP</span>
-                <span id="tbl-format-badge" class="px-2 py-0.5 rounded font-mono font-bold uppercase text-[10px] bg-amber-500/15 text-amber-300 border border-amber-500/30">VANILLA</span>
+                <span id="tbl-format-badge" class="px-2 py-0.5 rounded font-mono font-bold uppercase text-[10px] bg-violet-500/20 text-violet-300 border border-violet-500/30">ICM</span>
                 <span id="tbl-sim-title" class="font-bold text-white text-sm">Carregando...</span>
               </div>
-              <div class="flex items-center gap-2 font-mono text-[11px]">
+              <div class="flex flex-wrap items-center gap-1.5 font-mono text-[11px]">
                 <span id="tbl-hero-badge" class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30 font-bold">Hero: BU</span>
+                <span id="tbl-stack-badge" class="px-2 py-0.5 rounded bg-hnBg text-slate-200 border border-hnBorder">Eff: 25bb</span>
                 <span id="tbl-spr-badge" class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">SPR: —</span>
+                <span id="tbl-mdf-badge" class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">MDF: —</span>
               </div>
             </div>
 
-            <!-- 8-Max Oval Table Canvas -->
+            <!-- In-Game ICM Context Strip -->
+            <div id="tbl-icm-strip" class="rounded-xl bg-hnBg border border-violet-500/30 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-violet-300 font-bold uppercase">ICM / Stage:</span>
+                <span id="icm-stage" class="text-white">Bolha / Pré-FT</span>
+                <span class="text-slate-600">|</span>
+                <span class="text-slate-400">Bubble Factor: <strong id="icm-bf" class="text-amber-300">1.35x</strong></span>
+                <span class="text-slate-400">Pay Jump: <strong id="icm-jump" class="text-emerald-300">18%</strong></span>
+                <span class="text-slate-400">ICM Tax: <strong id="icm-tax" class="text-rose-300">6%</strong></span>
+              </div>
+              <span id="icm-cover-badge" class="px-2 py-0.5 rounded bg-violet-500/20 text-violet-200 border border-violet-500/40 font-bold">Cover: OK</span>
+            </div>
+
+            <!-- Oval 8-Max Table -->
             <div class="relative w-full max-w-[900px] mx-auto pt-12 pb-12 sm:pt-14 sm:pb-14">
               <div class="hn-table-rim rounded-[150px] sm:rounded-[220px] p-2.5 sm:p-3.5">
-                <div class="hn-table-felt rounded-[140px] sm:rounded-[208px] min-h-[300px] sm:min-h-[410px] relative flex flex-col items-center justify-center px-4">
+                <div class="hn-table-felt rounded-[140px] sm:rounded-[208px] min-h-[290px] sm:min-h-[395px] relative flex flex-col items-center justify-center px-4">
                   <div id="table-seats" class="absolute inset-0"></div>
                   <div class="relative z-10 flex flex-col items-center gap-2">
                     <div class="text-[11px] font-mono text-slate-300/90 tracking-wide">
@@ -284,7 +350,7 @@
               </div>
             </div>
 
-            <!-- Bottom Action Bar -->
+            <!-- Action Bar -->
             <div class="mt-2 pt-3 border-t border-hnBorder/80 flex flex-wrap items-center justify-between gap-3">
               <div class="flex items-center gap-2 text-xs font-mono">
                 <span class="text-slate-400">Mão:</span>
@@ -294,9 +360,31 @@
               <div id="tbl-action-bar" class="flex flex-wrap items-center gap-2"></div>
             </div>
           </div>
+
+          <!-- Dedicated 1/2 Randomizer Widget (ONLY on Mesa / Treino) -->
+          <div class="bg-hnPanel border border-amber-500/35 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-3">
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-amber-300">Randomizador 1/2</span>
+                <button id="btn-rng-roll" type="button" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow transition">
+                  Sortear <kbd class="ml-1 px-1 py-0.5 rounded bg-black/20 text-[9px] font-mono">R</kbd>
+                </button>
+              </div>
+              <div id="rng-result-badge" class="w-10 h-10 rounded-xl bg-hnBg border-2 border-amber-400 flex items-center justify-center font-mono text-xl font-black text-amber-300">1</div>
+              <div class="flex items-center gap-1.5 text-[11px] font-mono">
+                <span class="text-slate-400">Peso "1":</span>
+                <input id="rng-weight-1" type="number" min="5" max="95" value="50" class="w-14 bg-hnBg border border-hnBorder rounded px-1.5 py-1 text-white text-center">
+                <span class="text-slate-400">%</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-[10px] font-mono text-slate-400 uppercase mr-1">Histórico:</span>
+              <div id="rng-history" class="flex items-center gap-1 font-mono text-xs"></div>
+            </div>
+          </div>
         </div>
 
-        <!-- Right: Hand2Note Popup -->
+        <!-- Popup / Research -->
         <aside class="xl:col-span-4 space-y-3">
           <div class="bg-hnPanel border border-hnBorder rounded-2xl overflow-hidden shadow-xl">
             <div class="bg-hnPanelAlt border-b border-hnBorder px-3.5 py-2.5 flex items-center justify-between">
@@ -309,7 +397,7 @@
 
             <div class="p-3.5 space-y-4">
               <div id="popup-feedback" class="rounded-xl border border-hnBorder bg-hnBg p-3 text-center">
-                <p class="text-xs text-slate-400">Escolha uma ação na barra (<kbd class="px-1 bg-hnPanelAlt border border-hnBorder rounded text-slate-200">1–4</kbd>) para revelar o gabarito.</p>
+                <p class="text-xs text-slate-400">Escolha uma ação na mesa (<kbd class="px-1 bg-hnPanelAlt border border-hnBorder rounded text-slate-200">1–4</kbd>) para revelar o gabarito.</p>
               </div>
 
               <div id="popup-leak-box" class="hidden rounded-xl border border-amber-500/30 bg-amber-500/5 p-3 space-y-2">
@@ -324,9 +412,10 @@
                     <option value="bolha ICM">bolha ICM</option>
                     <option value="PKO bounty call">PKO bounty call</option>
                     <option value="c-bet / barrel">c-bet / barrel</option>
-                    <option value="donk river OOP">donk river OOP</option>
+                    <option value="overbet / size">overbet / size</option>
+                    <option value="randomizer 1/2">randomizer 1/2</option>
                   </select>
-                  <button id="btn-save-leak" class="px-2.5 py-1 rounded-md bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold transition">Registrar</button>
+                  <button id="btn-save-leak" type="button" class="px-2.5 py-1 rounded-md bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold transition">Registrar</button>
                 </div>
               </div>
 
@@ -341,7 +430,7 @@
               <div class="pt-3 border-t border-hnBorder/80">
                 <div class="flex items-center justify-between mb-2">
                   <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Matriz 13×13 (Range)</span>
-                  <button id="btn-expand-matrix" class="text-[11px] font-semibold text-emerald-400 hover:text-emerald-300 transition flex items-center gap-1">
+                  <button id="btn-expand-matrix" type="button" class="text-[11px] font-semibold text-emerald-400 hover:text-emerald-300 transition flex items-center gap-1">
                     <span>Expandir</span> ⤢
                   </button>
                 </div>
@@ -354,7 +443,7 @@
               </div>
 
               <div class="pt-3 border-t border-hnBorder/80">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">Nota Estratégica / EV</span>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">Nota Estratégica / ICM / EV</span>
                 <p id="popup-notes" class="text-xs text-slate-300 leading-relaxed bg-hnBg border border-hnBorder rounded-lg p-2.5">—</p>
               </div>
             </div>
@@ -369,7 +458,7 @@
         <aside class="lg:col-span-4 xl:col-span-3 bg-hnPanel border border-hnBorder rounded-xl p-3.5 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <h2 class="text-xs font-bold uppercase tracking-wider text-slate-200">Simulações Salvas</h2>
-            <button id="btn-ed-new" class="px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">+ Nova</button>
+            <button id="btn-ed-new" type="button" class="px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">+ Nova</button>
           </div>
           <div class="flex gap-1.5">
             <input id="ed-search" type="text" placeholder="Buscar spot..." class="flex-1 bg-hnBg border border-hnBorder rounded-md px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500">
@@ -377,9 +466,9 @@
               <option value="Todas">Todas</option><option value="Preflop">Preflop</option><option value="Flop">Flop</option><option value="Turn">Turn</option><option value="River">River</option>
             </select>
           </div>
-          <div id="ed-sim-list" class="space-y-2 max-h-[420px] overflow-y-auto pr-1"></div>
+          <div id="ed-sim-list" class="space-y-2 max-h-[440px] overflow-y-auto pr-1"></div>
           <div class="pt-3 border-t border-hnBorder flex gap-2">
-            <button id="btn-export-json" class="flex-1 px-2.5 py-1.5 rounded-md bg-hnPanelAlt hover:bg-slate-700 border border-hnBorder text-slate-200 text-[11px] font-semibold">⬇ Exportar JSON</button>
+            <button id="btn-export-json" type="button" class="flex-1 px-2.5 py-1.5 rounded-md bg-hnPanelAlt hover:bg-slate-700 border border-hnBorder text-slate-200 text-[11px] font-semibold">⬇ Exportar JSON</button>
             <label class="flex-1 px-2.5 py-1.5 rounded-md bg-hnPanelAlt hover:bg-slate-700 border border-hnBorder text-slate-200 text-[11px] font-semibold text-center cursor-pointer">
               ⬆ Importar JSON <input id="input-import-json" type="file" accept=".json" class="hidden">
             </label>
@@ -389,16 +478,17 @@
         <div class="lg:col-span-8 xl:col-span-9 bg-hnPanel border border-hnBorder rounded-xl p-4 sm:p-5 space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-hnBorder">
             <div>
-              <h2 id="ed-heading" class="text-base font-extrabold text-white">Editor de Simulação (8-Max)</h2>
-              <p class="text-[11px] text-slate-400">Configure formato (Vanilla/PKO), field, posições 8-max, ações e matriz 13×13.</p>
+              <h2 id="ed-heading" class="text-base font-extrabold text-white">Editor de Simulação (8-Max + ICM)</h2>
+              <p class="text-[11px] text-slate-400">Cores customizáveis (Marrom, Roxo e novas cores), sizes pós-flop, OCR por print e ICM por spot.</p>
             </div>
             <div class="flex items-center gap-2">
-              <button id="btn-ed-duplicate" class="hidden px-3 py-1.5 rounded-md bg-hnPanelAlt hover:bg-slate-700 border border-hnBorder text-slate-200 text-xs font-semibold">Duplicar</button>
-              <button id="btn-ed-delete" class="hidden px-3 py-1.5 rounded-md bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/40 text-rose-400 text-xs font-semibold">Excluir</button>
-              <button id="btn-ed-save" class="px-4 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow">Salvar Simulação</button>
+              <button id="btn-ed-duplicate" type="button" class="hidden px-3 py-1.5 rounded-md bg-hnPanelAlt hover:bg-slate-700 border border-hnBorder text-slate-200 text-xs font-semibold">Duplicar</button>
+              <button id="btn-ed-delete" type="button" class="hidden px-3 py-1.5 rounded-md bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/40 text-rose-400 text-xs font-semibold">Excluir</button>
+              <button id="btn-ed-save" type="button" class="px-4 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow">Salvar Simulação</button>
             </div>
           </div>
 
+          <!-- Core Spot Fields -->
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div class="sm:col-span-2">
               <label class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Nome da Simulação</label>
@@ -409,6 +499,7 @@
               <select id="ed-format" class="w-full bg-hnBg border border-hnBorder rounded-md px-2.5 py-1.5 text-xs text-white">
                 <option value="Vanilla">Vanilla</option>
                 <option value="PKO">PKO</option>
+                <option value="ICM">ICM</option>
               </select>
             </div>
             <div>
@@ -438,7 +529,7 @@
               </select>
             </div>
             <div>
-              <label class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Pot Odds (ex: 2.8 to 1)</label>
+              <label class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Pot Odds</label>
               <input id="ed-pot-odds" type="text" placeholder="2.8 to 1" class="w-full bg-hnBg border border-hnBorder rounded-md px-2.5 py-1.5 text-xs font-mono text-white">
             </div>
             <div>
@@ -461,6 +552,39 @@
               <div id="board-picker-panel" class="hidden mt-2 p-2.5 rounded-lg bg-hnBg border border-hnBorder grid gap-1 overflow-x-auto"></div>
             </div>
 
+            <!-- ICM Metadata Inputs -->
+            <div class="sm:col-span-2 lg:col-span-4 p-3 rounded-lg bg-violet-500/5 border border-violet-500/30 space-y-2">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-violet-300">Parâmetros ICM / Pressão de Torneio (In-Game)</div>
+              <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                <div>
+                  <label class="text-[9px] font-mono text-slate-400 block">Estágio</label>
+                  <input id="ed-icm-stage" type="text" placeholder="Bolha / FT" class="w-full bg-hnPanel border border-hnBorder rounded px-2 py-1 text-xs text-white">
+                </div>
+                <div>
+                  <label class="text-[9px] font-mono text-slate-400 block">Bubble Factor</label>
+                  <input id="ed-icm-bf" type="number" step="0.05" min="0.5" value="1.25" class="w-full bg-hnPanel border border-hnBorder rounded px-2 py-1 text-xs font-mono text-white">
+                </div>
+                <div>
+                  <label class="text-[9px] font-mono text-slate-400 block">Pay Jump %</label>
+                  <input id="ed-icm-jump" type="number" step="0.5" min="0" value="15" class="w-full bg-hnPanel border border-hnBorder rounded px-2 py-1 text-xs font-mono text-white">
+                </div>
+                <div>
+                  <label class="text-[9px] font-mono text-slate-400 block">ICM Tax %</label>
+                  <input id="ed-icm-tax" type="number" step="0.5" min="0" value="5" class="w-full bg-hnPanel border border-hnBorder rounded px-2 py-1 text-xs font-mono text-white">
+                </div>
+                <div>
+                  <label class="text-[9px] font-mono text-slate-400 block">Cover / Bounty</label>
+                  <select id="ed-icm-cover" class="w-full bg-hnPanel border border-hnBorder rounded px-2 py-1 text-xs text-white">
+                    <option value="Cover OK">Cover OK</option>
+                    <option value="Covered">Covered</option>
+                    <option value="Bubble Risk">Bubble Risk</option>
+                    <option value="Chip Leader">Chip Leader</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Folded & Bets -->
             <div class="sm:col-span-2 lg:col-span-4 p-3 rounded-lg bg-hnBg border border-hnBorder space-y-2.5">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <span class="text-[10px] font-bold uppercase text-slate-400">Assentos que já Foldaram antes do Hero</span>
@@ -470,18 +594,66 @@
             </div>
 
             <div class="sm:col-span-2 lg:col-span-4">
-              <label class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Notas Estratégicas / Sequência de Ação</label>
+              <label class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Notas Estratégicas / ICM / Sequência</label>
               <textarea id="ed-notes" rows="2" class="w-full bg-hnBg border border-hnBorder rounded-md px-3 py-1.5 text-xs text-white"></textarea>
             </div>
           </div>
 
-          <!-- Actions -->
-          <div class="p-3.5 rounded-lg bg-hnBg border border-hnBorder space-y-2.5">
-            <div class="flex items-center justify-between">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-300">Ações (máx. 4)</span>
-              <button id="btn-ed-add-action" class="px-2.5 py-1 rounded bg-hnPanelAlt hover:bg-slate-700 border border-hnBorder text-emerald-400 text-[11px] font-semibold">+ Ação</button>
+          <!-- Actions + Post-Flop Size Presets + Custom Color Creator -->
+          <div class="p-3.5 rounded-lg bg-hnBg border border-hnBorder space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-300">Ações & Sizes Pós-Flop (máx. 6)</span>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <select id="ed-size-preset" class="bg-hnPanel border border-hnBorder rounded px-2 py-1 text-[11px] text-emerald-300 font-mono">
+                  <option value="20% Bet">20% Bet</option>
+                  <option value="33% C-Bet">33% C-Bet</option>
+                  <option value="50% Bet">50% Bet</option>
+                  <option value="75% Bet">75% Bet</option>
+                  <option value="125% Overbet">125% Overbet</option>
+                  <option value="Donk Bet">Donk Bet</option>
+                  <option value="Probe Bet">Probe Bet</option>
+                  <option value="Check / Trap">Check / Trap</option>
+                </select>
+                <button id="btn-ed-add-size" type="button" class="px-2.5 py-1 rounded bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 text-[11px] font-semibold">+ Size</button>
+                <button id="btn-ed-add-action" type="button" class="px-2.5 py-1 rounded bg-hnPanelAlt hover:bg-slate-700 border border-hnBorder text-slate-200 text-[11px] font-semibold">+ Ação</button>
+              </div>
             </div>
             <div id="ed-actions-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+            <div class="pt-2 border-t border-hnBorder/60 flex flex-wrap items-center gap-2 text-[11px]">
+              <span class="text-slate-400 font-semibold">Cor customizada:</span>
+              <input id="ed-custom-color-name" type="text" placeholder="Ex: Ciano / Lead" class="bg-hnPanel border border-hnBorder rounded px-2 py-1 text-white w-36">
+              <input id="ed-custom-color-hex" type="color" value="#06b6d4" class="h-7 w-10 rounded bg-transparent border border-hnBorder cursor-pointer">
+              <button id="btn-ed-add-custom-color" type="button" class="px-2.5 py-1 rounded bg-violet-600/25 hover:bg-violet-600/40 border border-violet-500/40 text-violet-200 font-bold">Adicionar Cor</button>
+            </div>
+          </div>
+
+          <!-- Automatic Screenshot Range Importer (13x13 OCR/Color Sampler) -->
+          <div class="p-3.5 rounded-lg bg-hnBg border border-sky-500/35 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-sky-300">📷 Importador Automático por Print (Grade 13×13)</h3>
+                <p class="text-[11px] text-slate-400">Cole com <kbd class="px-1 bg-hnPanel border border-hnBorder rounded">Ctrl+V</kbd> ou envie um print de range. Ajuste margem/grid se necessário e clique em <strong>Ler Grade 13×13</strong>.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <label class="px-3 py-1.5 rounded-md bg-sky-600/20 hover:bg-sky-600/30 border border-sky-500/40 text-sky-200 text-xs font-bold cursor-pointer">
+                  Enviar Print <input id="ocr-file-input" type="file" accept="image/*" class="hidden">
+                </label>
+                <button id="btn-ocr-scan" type="button" class="px-3 py-1.5 rounded-md bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold">Ler Grade 13×13</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+              <div class="md:col-span-7 relative bg-hnPanel border border-hnBorder rounded-lg overflow-hidden min-h-[150px] flex items-center justify-center">
+                <canvas id="ocr-canvas" class="max-h-[260px] w-auto object-contain"></canvas>
+                <span id="ocr-placeholder" class="text-xs text-slate-500 p-4 text-center">Nenhum print carregado (use Ctrl+V ou Enviar Print).</span>
+              </div>
+              <div class="md:col-span-5 space-y-2 text-xs font-mono">
+                <div class="grid grid-cols-2 gap-2">
+                  <div><label class="text-[10px] text-slate-400">Margem X %</label><input id="ocr-pad-x" type="number" min="0" max="20" value="0" class="w-full bg-hnPanel border border-hnBorder rounded px-2 py-1 text-white"></div>
+                  <div><label class="text-[10px] text-slate-400">Margem Y %</label><input id="ocr-pad-y" type="number" min="0" max="20" value="0" class="w-full bg-hnPanel border border-hnBorder rounded px-2 py-1 text-white"></div>
+                </div>
+                <div id="ocr-status" class="text-[11px] text-slate-300 bg-hnPanel border border-hnBorder rounded p-2">Aguardando imagem...</div>
+              </div>
+            </div>
           </div>
 
           <!-- UPI Importer -->
@@ -489,30 +661,31 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-300">Importador UPI / Ponderado</h3>
-                <p class="text-[11px] text-slate-400">Ex.: <code class="text-slate-200">AA:1, KK:1, AKs:0.8</code> ou <code class="text-slate-200">CALL: AA-77, AKs:0.65</code></p>
+                <p class="text-[11px] text-slate-400">Aliases: <code class="text-slate-200">roxo/purple</code>, <code class="text-slate-200">marrom/brown</code>, <code class="text-slate-200">raise/open</code>, <code class="text-slate-200">call</code>, <code class="text-slate-200">3bet</code>, <code class="text-slate-200">fold</code>.</p>
               </div>
               <div class="flex gap-2">
                 <button id="btn-upi-preview" type="button" class="px-3 py-1.5 rounded-md bg-hnPanelAlt border border-hnBorder text-emerald-300 text-xs font-bold">Validar & Prévia</button>
                 <button id="btn-upi-apply" type="button" class="px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Aplicar</button>
               </div>
             </div>
-            <textarea id="upi-input" rows="3" class="w-full bg-hnPanel border border-hnBorder rounded-md p-2.5 text-xs font-mono text-white"></textarea>
+            <textarea id="upi-input" rows="2" class="w-full bg-hnPanel border border-hnBorder rounded-md p-2.5 text-xs font-mono text-white"></textarea>
             <div id="upi-preview-box" class="hidden rounded-lg border border-hnBorder bg-hnPanel p-3 text-xs space-y-1"></div>
           </div>
 
           <!-- 13x13 Painter -->
           <div class="space-y-3">
             <div class="p-3.5 rounded-lg bg-hnBg border border-hnBorder flex flex-wrap items-center justify-between gap-2">
-              <div class="flex flex-wrap items-center gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
                 <span class="text-[11px] font-bold uppercase text-slate-300 mr-1">Pincel:</span>
                 <div id="ed-painter-brushes" class="flex flex-wrap gap-1.5"></div>
+                <button id="btn-ed-eraser" type="button" class="px-2.5 py-1 rounded text-[11px] font-bold border border-slate-600 bg-slate-800/70 text-slate-200 hover:border-white transition">Borracha</button>
               </div>
               <div class="flex items-center gap-2">
                 <label class="text-[11px] text-slate-400">Freq:</label>
                 <select id="ed-painter-freq" class="bg-hnPanel border border-hnBorder text-xs font-mono text-white rounded px-2 py-1">
                   <option value="100">100%</option><option value="75">75%</option><option value="50">50%</option><option value="25">25%</option>
                 </select>
-                <button id="btn-ed-clear-matrix" class="px-2.5 py-1 rounded bg-rose-500/10 border border-rose-500/30 text-rose-400 text-[11px] font-semibold">Limpar</button>
+                <button id="btn-ed-clear-matrix" type="button" class="px-2.5 py-1 rounded bg-rose-500/10 border border-rose-500/30 text-rose-400 text-[11px] font-semibold">Limpar</button>
               </div>
             </div>
             <div class="overflow-x-auto pb-1">
@@ -535,8 +708,8 @@
           <p id="hud-acc" class="font-mono text-3xl font-extrabold text-emerald-400 mt-1">0.0%</p>
         </div>
         <div class="bg-hnPanel border border-hnBorder rounded-xl p-4">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Sequência Atual</span>
-          <p id="hud-streak" class="font-mono text-3xl font-extrabold text-sky-400 mt-1">0</p>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Fila de Erros</span>
+          <p id="hud-errors" class="font-mono text-3xl font-extrabold text-rose-400 mt-1">0</p>
         </div>
         <div class="bg-hnPanel border border-hnBorder rounded-xl p-4">
           <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Melhor Street</span>
@@ -553,31 +726,38 @@
           <div class="bg-hnPanel border border-hnBorder rounded-xl p-4 space-y-3">
             <div class="flex items-center justify-between">
               <h3 class="text-xs font-bold uppercase tracking-wider text-amber-300">Fila de Leaks / Tags</h3>
-              <button id="btn-clear-leaks" class="text-[11px] text-slate-400 hover:text-rose-400">Limpar</button>
+              <button id="btn-clear-leaks" type="button" class="text-[11px] text-slate-400 hover:text-rose-400">Limpar</button>
             </div>
-            <div id="hud-leaks-list" class="space-y-2 max-h-[240px] overflow-y-auto pr-1"></div>
+            <div id="hud-leaks-list" class="space-y-2 max-h-[220px] overflow-y-auto pr-1"></div>
           </div>
         </div>
 
-        <div class="lg:col-span-7 bg-hnPanel border border-hnBorder rounded-xl p-4 space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-200">Desempenho por Simulação</h3>
-            <button id="btn-hud-reset" class="px-3 py-1 rounded-md bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs font-semibold">Zerar Estatísticas</button>
+        <div class="lg:col-span-7 space-y-4">
+          <div class="bg-hnPanel border border-hnBorder rounded-xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-200">Histórico de Lotes (100 / 200 / 400)</h3>
+              <button id="btn-hud-reset" type="button" class="px-3 py-1 rounded-md bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs font-semibold">Zerar Estatísticas</button>
+            </div>
+            <div id="hud-batches-list" class="space-y-2 max-h-[220px] overflow-y-auto pr-1"></div>
           </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
-              <thead>
-                <tr class="border-b border-hnBorder text-slate-400 uppercase text-[10px]">
-                  <th class="py-2 pr-3">Simulação</th><th class="py-2 px-2 text-center">Mãos</th><th class="py-2 px-2 text-center">Acertos</th><th class="py-2 pl-2 w-40">Aproveitamento</th>
-                </tr>
-              </thead>
-              <tbody id="hud-by-sim" class="divide-y divide-hnBorder/60"></tbody>
-            </table>
+
+          <div class="bg-hnPanel border border-hnBorder rounded-xl p-4 space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-200">Desempenho por Simulação</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead>
+                  <tr class="border-b border-hnBorder text-slate-400 uppercase text-[10px]">
+                    <th class="py-2 pr-3">Simulação</th><th class="py-2 px-2 text-center">Mãos</th><th class="py-2 px-2 text-center">Acertos</th><th class="py-2 pl-2 w-40">Aproveitamento</th>
+                  </tr>
+                </thead>
+                <tbody id="hud-by-sim" class="divide-y divide-hnBorder/60"></tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- MTT Benchmarks Reference Grid -->
+      <!-- MTT Benchmarks -->
       <div class="bg-hnPanel border border-hnBorder rounded-xl p-4 sm:p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -592,34 +772,7 @@
           </select>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-          <div class="bg-hnBg border border-hnBorder rounded-lg p-3 space-y-1">
-            <div class="font-bold text-slate-200">Vanilla • Field Pequeno</div>
-            <div class="font-mono text-slate-400">ITM: <span class="text-emerald-400">14–22%</span></div>
-            <div class="font-mono text-slate-400">FT: <span class="text-sky-400">3–7%</span></div>
-            <div class="font-mono text-slate-400">ROI: <span class="text-amber-300">10–25%</span></div>
-          </div>
-          <div class="bg-hnBg border border-hnBorder rounded-lg p-3 space-y-1">
-            <div class="font-bold text-slate-200">Vanilla • Field Grande</div>
-            <div class="font-mono text-slate-400">ITM: <span class="text-emerald-400">11–18%</span></div>
-            <div class="font-mono text-slate-400">FT: <span class="text-sky-400">0.5–2.5%</span></div>
-            <div class="font-mono text-slate-400">ROI: <span class="text-amber-300">10–40%</span></div>
-          </div>
-          <div class="bg-hnBg border border-hnBorder rounded-lg p-3 space-y-1">
-            <div class="font-bold text-slate-200">PKO • Field Pequeno</div>
-            <div class="font-mono text-slate-400">ITM: <span class="text-emerald-400">20–32%</span></div>
-            <div class="font-mono text-slate-400">FT: <span class="text-sky-400">3–7%</span></div>
-            <div class="font-mono text-slate-400">ROI: <span class="text-amber-300">10–25%</span></div>
-          </div>
-          <div class="bg-hnBg border border-hnBorder rounded-lg p-3 space-y-1">
-            <div class="font-bold text-slate-200">PKO • Field Grande</div>
-            <div class="font-mono text-slate-400">ITM: <span class="text-emerald-400">18–28%</span></div>
-            <div class="font-mono text-slate-400">FT: <span class="text-sky-400">0.5–2.5%</span></div>
-            <div class="font-mono text-slate-400">ROI: <span class="text-amber-300">15–45%</span></div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-hnBorder/70">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div class="bg-hnBg border border-hnBorder rounded-lg p-3">
             <label class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Seu ITM% Atual</label>
             <input id="mtt-input-itm" type="number" step="0.5" value="16" class="w-full bg-hnPanel border border-hnBorder rounded px-2.5 py-1.5 text-sm font-mono text-white">
@@ -640,35 +793,34 @@
     <!-- ==================== ABA 4: NUVEM / SYNC ==================== -->
     <section id="tab-cloud" class="hidden space-y-4">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        <!-- Cloud Sync Config -->
         <div class="lg:col-span-7 bg-hnPanel border border-hnBorder rounded-2xl p-4 sm:p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-hnBorder">
             <div>
               <h2 class="text-base font-extrabold text-white">☁️ Sincronização em Nuvem (Supabase REST)</h2>
-              <p class="text-xs text-slate-400">Use a mesma <strong>Sync Key</strong> no PC e no celular para manter ranges e estatísticas alinhados.</p>
+              <p class="text-xs text-slate-400">Preserva cores customizadas, sizes pós-flop, ICM, fila de erros e lotes.</p>
             </div>
             <span id="sync-status-badge" class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-slate-700/60 text-slate-300 border border-slate-600">Offline / Local</span>
           </div>
 
           <div class="grid grid-cols-1 gap-3">
             <div>
-              <label class="text-[11px] font-bold uppercase text-slate-300 block mb-1">Sync Key (chave única)</label>
-              <input id="sync-key" type="text" placeholder="ex: meu-pokerlab-2026" class="w-full bg-hnBg border border-hnBorder rounded-lg px-3 py-2 text-sm font-mono text-white focus:outline-none focus:border-emerald-500">
+              <label class="text-[11px] font-bold uppercase text-slate-300 block mb-1">Sync Key</label>
+              <input id="sync-key" type="text" placeholder="ex: meu-pokerlab-v5" class="w-full bg-hnBg border border-hnBorder rounded-lg px-3 py-2 text-sm font-mono text-white">
             </div>
             <div>
               <label class="text-[11px] font-bold uppercase text-slate-300 block mb-1">Supabase Project URL (opcional)</label>
-              <input id="sync-url" type="url" placeholder="https://xxxxxxxxxxxx.supabase.co" class="w-full bg-hnBg border border-hnBorder rounded-lg px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-emerald-500">
+              <input id="sync-url" type="url" placeholder="https://xxxxxxxxxxxx.supabase.co" class="w-full bg-hnBg border border-hnBorder rounded-lg px-3 py-2 text-xs font-mono text-white">
             </div>
             <div>
               <label class="text-[11px] font-bold uppercase text-slate-300 block mb-1">Supabase Anon Public Key (opcional)</label>
-              <input id="sync-anon" type="password" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full bg-hnBg border border-hnBorder rounded-lg px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-emerald-500">
+              <input id="sync-anon" type="password" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full bg-hnBg border border-hnBorder rounded-lg px-3 py-2 text-xs font-mono text-white">
             </div>
           </div>
 
           <div class="flex flex-wrap gap-2 pt-1">
-            <button id="btn-sync-auto" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow transition">🔄 Sincronizar agora</button>
-            <button id="btn-sync-push" class="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold shadow transition">⬆ Enviar para nuvem</button>
-            <button id="btn-sync-pull" class="px-4 py-2 rounded-lg bg-hnPanelAlt hover:bg-slate-700 border border-hnBorder text-slate-200 text-xs font-bold transition">⬇ Baixar da nuvem</button>
+            <button id="btn-sync-auto" type="button" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow transition">🔄 Sincronizar agora</button>
+            <button id="btn-sync-push" type="button" class="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold shadow transition">⬆ Enviar para nuvem</button>
+            <button id="btn-sync-pull" type="button" class="px-4 py-2 rounded-lg bg-hnPanelAlt hover:bg-slate-700 border border-hnBorder text-slate-200 text-xs font-bold transition">⬇ Baixar da nuvem</button>
           </div>
 
           <div class="text-[11px] font-mono text-slate-400 bg-hnBg border border-hnBorder rounded-lg p-3 flex flex-wrap items-center justify-between gap-2">
@@ -677,13 +829,11 @@
           </div>
         </div>
 
-        <!-- Local JSON Backup + SQL Snippet -->
         <div class="lg:col-span-5 space-y-4">
           <div class="bg-hnPanel border border-hnBorder rounded-2xl p-4 sm:p-5 space-y-3">
             <h3 class="text-sm font-extrabold text-white">💾 Backup Local (.json)</h3>
-            <p class="text-xs text-slate-400">Sincronização manual sem precisar configurar banco de dados: exporte no PC, envie para o celular e importe.</p>
             <div class="flex flex-wrap gap-2">
-              <button id="btn-cloud-export-json" class="flex-1 px-3 py-2 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 text-xs font-bold transition">⬇ Exportar JSON</button>
+              <button id="btn-cloud-export-json" type="button" class="flex-1 px-3 py-2 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 text-xs font-bold transition">⬇ Exportar JSON</button>
               <label class="flex-1 px-3 py-2 rounded-lg bg-hnPanelAlt hover:bg-slate-700 border border-hnBorder text-slate-200 text-xs font-bold text-center cursor-pointer transition">
                 ⬆ Importar JSON
                 <input id="input-cloud-import-json" type="file" accept=".json" class="hidden">
@@ -693,8 +843,8 @@
 
           <div class="bg-hnPanel border border-hnBorder rounded-2xl p-4 sm:p-5 space-y-3">
             <div class="flex items-center justify-between gap-2">
-              <h3 class="text-xs font-bold uppercase tracking-wider text-sky-300">SQL para Supabase (tabela `pokerlab_sync`)</h3>
-              <button id="btn-copy-sql" class="px-2.5 py-1 rounded bg-sky-600/20 hover:bg-sky-600/30 border border-sky-500/40 text-sky-300 text-[11px] font-bold">Copiar SQL</button>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-sky-300">SQL para Supabase (`pokerlab_sync`)</h3>
+              <button id="btn-copy-sql" type="button" class="px-2.5 py-1 rounded bg-sky-600/20 hover:bg-sky-600/30 border border-sky-500/40 text-sky-300 text-[11px] font-bold">Copiar SQL</button>
             </div>
             <pre id="sql-snippet" class="bg-hnBg border border-hnBorder rounded-lg p-3 text-[11px] font-mono text-slate-300 overflow-x-auto leading-relaxed">create table if not exists public.pokerlab_sync (
   sync_key text primary key,
@@ -715,10 +865,46 @@
           <h3 id="modal-matrix-title" class="text-sm font-bold text-white">Range 13×13</h3>
           <p class="text-[11px] text-slate-400">Mão: <span id="modal-matrix-hand" class="font-mono font-bold text-amber-300"></span></p>
         </div>
-        <button id="btn-close-matrix-modal" class="px-3 py-1 rounded-lg bg-hnPanelAlt text-slate-200 text-xs font-bold">Fechar ✕</button>
+        <button id="btn-close-matrix-modal" type="button" class="px-3 py-1 rounded-lg bg-hnPanelAlt text-slate-200 text-xs font-bold">Fechar ✕</button>
       </div>
       <div id="modal-matrix-legend" class="flex flex-wrap gap-3 text-xs"></div>
       <div class="overflow-x-auto"><div id="modal-matrix-grid" class="matrix-grid matrix-grid-lg min-w-[460px]"></div></div>
+    </div>
+  </div>
+
+  <!-- End-of-Queue Report Modal -->
+  <div id="report-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="bg-hnPanel border border-emerald-500/40 rounded-2xl max-w-xl w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-hnBorder pb-3">
+        <div>
+          <h3 class="text-base font-extrabold text-white">📊 Relatório do Lote Concluído</h3>
+          <p id="rep-meta" class="text-xs font-mono text-slate-400"></p>
+        </div>
+        <button id="btn-close-report" type="button" class="px-3 py-1 rounded-lg bg-hnPanelAlt text-slate-200 text-xs font-bold">Fechar ✕</button>
+      </div>
+      <div class="grid grid-cols-3 gap-2.5 text-center">
+        <div class="bg-hnBg border border-hnBorder rounded-xl p-3">
+          <div class="text-[10px] uppercase text-slate-400">Acerto</div>
+          <div id="rep-acc" class="font-mono text-2xl font-extrabold text-emerald-400">0%</div>
+        </div>
+        <div class="bg-hnBg border border-hnBorder rounded-xl p-3">
+          <div class="text-[10px] uppercase text-slate-400">Vs Lote Anterior</div>
+          <div id="rep-delta" class="font-mono text-2xl font-extrabold text-sky-400">—</div>
+        </div>
+        <div class="bg-hnBg border border-hnBorder rounded-xl p-3">
+          <div class="text-[10px] uppercase text-slate-400">Erros no Lote</div>
+          <div id="rep-errors" class="font-mono text-2xl font-extrabold text-rose-400">0</div>
+        </div>
+      </div>
+      <div>
+        <div class="text-[11px] font-bold uppercase text-amber-300 mb-1.5">Piores Mãos / Spots</div>
+        <div id="rep-worst" class="space-y-1.5 max-h-44 overflow-y-auto text-xs font-mono"></div>
+      </div>
+      <div class="flex flex-wrap justify-end gap-2 pt-2 border-t border-hnBorder">
+        <button id="btn-rep-export" type="button" class="px-3.5 py-2 rounded-lg bg-hnPanelAlt hover:bg-slate-700 border border-hnBorder text-slate-200 text-xs font-bold">Exportar Revisão JSON</button>
+        <button id="btn-rep-drill-errors" type="button" class="px-3.5 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">Treinar Erros</button>
+        <button id="btn-rep-next-batch" type="button" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Novo Lote</button>
+      </div>
     </div>
   </div>
 
@@ -728,22 +914,24 @@
       <h3 id="cfm-title" class="text-base font-bold text-white mb-1.5">Confirmar</h3>
       <p id="cfm-msg" class="text-xs text-slate-400 mb-4"></p>
       <div class="flex justify-end gap-2">
-        <button id="cfm-cancel" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-hnPanelAlt">Cancelar</button>
-        <button id="cfm-ok" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white">Confirmar</button>
+        <button id="cfm-cancel" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-hnPanelAlt">Cancelar</button>
+        <button id="cfm-ok" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white">Confirmar</button>
       </div>
     </div>
   </div>
 
   <script>
     (function () {
-      const SIMS_KEY = 'pokerlab_v4_sims';
-      const STATS_KEY = 'pokerlab_v4_stats';
-      const LEAKS_KEY = 'pokerlab_v4_leaks';
-      const SYNC_KEY = 'pokerlab_v4_sync';
-      const META_KEY = 'pokerlab_v4_meta';
+      const SIMS_KEY = 'pokerlab_v5_sims';
+      const COLORS_KEY = 'pokerlab_v5_colors';
+      const STATS_KEY = 'pokerlab_v5_stats';
+      const LEAKS_KEY = 'pokerlab_v5_leaks';
+      const ERRORS_KEY = 'pokerlab_v5_error_queue';
+      const BATCHES_KEY = 'pokerlab_v5_batches';
+      const SYNC_KEY = 'pokerlab_v5_sync';
+      const META_KEY = 'pokerlab_v5_meta';
 
       const POS_8MAX = ['UTG', 'UTG1', 'LJ', 'HJ', 'CO', 'BU', 'SB', 'BB'];
-
       const SEAT_SLOTS = [
         { cls: 'bottom-[-34px] left-1/2 -translate-x-1/2', chipCls: 'bottom-[52px] left-1/2 -translate-x-1/2', cardsCls: '-top-[48px] left-1/2 -translate-x-1/2' },
         { cls: 'bottom-[16%] left-[-10px] sm:left-[2%]',   chipCls: 'bottom-[18%] left-[92px]',                  cardsCls: '-top-[34px] left-2' },
@@ -762,13 +950,18 @@
         d: { symbol: '♦', cls: 'suit-d' },
         c: { symbol: '♣', cls: 'suit-c' }
       };
-      const ACTION_COLORS = [
-        { name: 'Vermelho (Raise/Bet)', hex: '#dc2626' },
-        { name: 'Verde (Call)', hex: '#16a34a' },
-        { name: 'Amarelo (Check/Mix)', hex: '#ca8a04' },
-        { name: 'Azul (Sizing/Bet)', hex: '#0284c7' },
-        { name: 'Cinza (Fold)', hex: '#475569' }
+
+      const BASE_COLORS = [
+        { key: 'raise',  name: 'Raise / Open (Verde)', hex: '#22c55e', aliases: ['raise', 'open', 'verde', 'green', 'bet'] },
+        { key: 'call',   name: 'Call / Flat (Azul)',   hex: '#3b82f6', aliases: ['call', 'flat', 'azul', 'blue', 'check'] },
+        { key: '3bet',   name: '3-Bet (Vermelho)',     hex: '#ef4444', aliases: ['3bet', 'threebet', 'vermelho', 'red', 'jam'] },
+        { key: 'purple', name: 'Roxo / Purple',        hex: '#7c3aed', aliases: ['purple', 'roxo', '4bet', 'squeeze', 'overbet'] },
+        { key: 'brown',  name: 'Marrom / Brown',       hex: '#7c4a2d', aliases: ['brown', 'marrom', 'limp', 'trap', 'donk'] },
+        { key: 'cyan',   name: 'Ciano / Probe',        hex: '#06b6d4', aliases: ['cyan', 'ciano', 'probe'] },
+        { key: 'pink',   name: 'Rosa / Polar',         hex: '#ec4899', aliases: ['pink', 'rosa', 'polar'] },
+        { key: 'fold',   name: 'Fold (Ardósia)',       hex: '#334155', aliases: ['fold', 'ardosia', 'cinza', 'slate'] }
       ];
+
       const MTT_BENCHMARKS = {
         vanilla_mid:   { label: 'MTT Vanilla (50–500)', itm: [14, 22], ft: [3, 7],     roi: [10, 25] },
         vanilla_large: { label: 'MTT Vanilla (1k–5k+)', itm: [11, 18], ft: [0.5, 2.5], roi: [10, 40] },
@@ -777,6 +970,19 @@
       };
 
       const getMatrixHand = (r, c) => r === c ? RANKS[r] + RANKS[c] : (r < c ? RANKS[r] + RANKS[c] + 's' : RANKS[c] + RANKS[r] + 'o');
+
+      function matchesCategory(hand, cat) {
+        if (!cat || cat === 'all') return true;
+        const isPair = hand.length === 2;
+        const isSuited = hand.endsWith('s');
+        const r1 = hand[0], r2 = hand[1];
+        const i1 = RANKS.indexOf(r1), i2 = RANKS.indexOf(r2);
+        if (cat === 'pairs') return isPair;
+        if (cat === 'broadway') return !isPair && ['A', 'K', 'Q', 'J', 'T'].includes(r1) && ['A', 'K', 'Q', 'J', 'T'].includes(r2);
+        if (cat === 'suited_conn') return isSuited && Math.abs(i1 - i2) <= 2;
+        if (cat === 'trash_blockers') return !isPair && (r1 === 'A' || r1 === 'K') && i2 >= 7;
+        return true;
+      }
 
       function expandHandToken(tok) {
         const clean = tok.trim();
@@ -817,134 +1023,126 @@
         return m;
       }
 
-      function parseWeightedUPI(text, actions, fallbackBrushId) {
-        const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-        const parsedMatrix = {}, warnings = [], errors = [];
-        let appliedCount = 0;
-
-        const matchAction = (raw) => {
-          const n = raw.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
-          const f = actions.find(a => {
-            const an = a.label.toLowerCase().replace(/[^a-z0-9]/g, '');
-            return an === n || a.id.toLowerCase() === n || an.includes(n) || n.includes(an);
-          });
-          return f ? f.id : null;
-        };
-
-        for (const line of lines) {
-          let actId = fallbackBrushId, part = line;
-          const idx = line.indexOf(':');
-          if (idx !== -1) {
-            const prefix = line.slice(0, idx).trim();
-            const m = matchAction(prefix);
-            if (m) { actId = m; part = line.slice(idx + 1); }
-          }
-          if (!actId) { errors.push('Selecione uma ação no pincel.'); continue; }
-          for (const tok of part.split(',').map(t => t.trim()).filter(Boolean)) {
-            let weight = 100, spec = tok;
-            if (tok.includes(':')) {
-              const [h, w] = tok.split(':');
-              spec = h.trim();
-              const num = parseFloat(w);
-              if (Number.isNaN(num) || num < 0) { errors.push(`Peso inválido em "${tok}".`); continue; }
-              weight = num <= 1 ? num * 100 : num;
-            }
-            const hands = expandHandToken(spec);
-            if (!hands.length) { errors.push(`Mão inválida: "${spec}".`); continue; }
-            for (const h of hands) {
-              if (!parsedMatrix[h]) parsedMatrix[h] = {};
-              parsedMatrix[h][actId] = (parsedMatrix[h][actId] || 0) + weight;
-              appliedCount++;
-            }
-          }
-        }
-        for (const [h, map] of Object.entries(parsedMatrix)) {
-          const sum = Object.values(map).reduce((a, b) => a + b, 0);
-          if (sum > 100.5) warnings.push(`${h} (${Math.round(sum)}%)`);
-        }
-        return { parsedMatrix, warnings, errors, appliedCount };
-      }
-
       function getDefaultSims() {
         return [
           {
-            id: 'sim-8max-bu-open',
-            title: 'BU Open — 8-Max (Fold até BU)',
-            format: 'Vanilla', field: 'Pequeno/Médio',
-            street: 'Preflop', heroPos: 'BU', villainPos: 'BB', stack: 25, pot: 2.5, potOdds: '—', board: '',
+            id: 'sim-rfi-bu-10bb-icm',
+            title: 'RFI BU 10bb — ICM Bolha',
+            format: 'ICM', field: 'Grande',
+            street: 'Preflop', heroPos: 'BU', villainPos: 'BB', stack: 10, pot: 2.5, potOdds: '—', board: '',
             folded: ['UTG', 'UTG1', 'LJ', 'HJ', 'CO'],
             bets: { SB: 0.5, BB: 1.0 },
-            notes: 'Todos foldaram até o Button (BU). Com 25bb e BB Ante, o range de open é amplo (~48–52%).',
+            icm: { stage: 'Bolha / Pré-FT', bf: 1.45, jumpPct: 22, taxPct: 9, cover: 'Bubble Risk' },
+            notes: 'Com 10bb em bolha ICM (BF 1.45x), evite shoves marginais sem bloqueadores; use Roxo para polar/shove e Marrom para limp/trap.',
             actions: [
-              { id: 'fold', label: 'Fold', color: '#475569' },
-              { id: 'open', label: 'Open 2.2bb', color: '#dc2626' },
-              { id: 'limp', label: 'Limp', color: '#16a34a' }
+              { id: 'fold', label: 'Fold', color: '#334155' },
+              { id: 'raise', label: 'Jam 10bb', color: '#22c55e' },
+              { id: 'purple', label: 'Min-Raise', color: '#7c3aed' },
+              { id: 'brown', label: 'Limp / Trap', color: '#7c4a2d' }
             ],
             matrix: {
               ...buildMatrix([
-                ['open', 'AA-22, AKs-A2s, KQs-K5s, QJs-Q7s, JTs-J8s, T9s-T8s, 98s-97s, 87s-86s, 76s, 65s, AKo-A7o, KQo-K9o, QJo-QTo, JTo', 100],
-                ['fold', 'K4s-K2s, Q6s-Q2s, J7s-J2s, T7s-T2s, 96s-92s, 85s-82s, 75s-72s, 64s-32s, A6o-A2o, K8o-K2o, Q9o-32o', 100]
+                ['raise', 'AA-22, AKs-A2s, KQs-K8s, QJs-Q9s, JTs-J9s, T9s, AKo-A8o, KQo-KJo', 100],
+                ['fold', 'K7s-K2s, Q8s-Q2s, J8s-J2s, T8s-T2s, 98s-32s, A7o-A2o, KTo-32o, QJo-32o', 100]
               ]),
-              'A6o': { open: 55, fold: 45 }, 'K4s': { open: 40, fold: 60 }
+              'A5s': { raise: 60, purple: 40 }, 'K9s': { raise: 50, brown: 50 }
             }
           },
           {
-            id: 'sim-8max-bb-vs-utg',
-            title: 'BB vs UTG Open 2bb — 8-Max',
-            format: 'Vanilla', field: 'Grande',
-            street: 'Preflop', heroPos: 'BB', villainPos: 'UTG', stack: 30, pot: 4.5, potOdds: '2.8 to 1', board: '',
-            folded: ['UTG1', 'LJ', 'HJ', 'CO', 'BU', 'SB'],
-            bets: { UTG: 2.0, BB: 1.0 },
-            notes: 'UTG abriu 2bb e todos foldaram até você no BB. Para pagar 1bb em um pote de 4.5bb, você precisa de ~22% de equity.',
+            id: 'sim-postflop-33-overbet',
+            title: 'Flop C-Bet 33% vs 125% Overbet (ICM)',
+            format: 'ICM', field: 'Pequeno/Médio',
+            street: 'Flop', heroPos: 'BU', villainPos: 'BB', stack: 24, pot: 7.5, potOdds: '—', board: 'As9d4c',
+            folded: ['UTG', 'UTG1', 'LJ', 'HJ', 'CO', 'SB'],
+            bets: { BB: 0.0 },
+            icm: { stage: 'Final Table', bf: 1.35, jumpPct: 28, taxPct: 8, cover: 'Cover OK' },
+            notes: 'Board seco As9d4c com pressão de pay jump: divida entre 33% C-Bet, 125% Overbet (Roxo) e Check/Trap (Marrom).',
             actions: [
-              { id: 'fold', label: 'Fold', color: '#475569' },
-              { id: 'call', label: 'Call', color: '#16a34a' },
-              { id: '3bet', label: '3-Bet 7bb', color: '#dc2626' }
+              { id: 'call', label: 'Check / Trap', color: '#3b82f6' },
+              { id: 'raise', label: '33% C-Bet', color: '#22c55e' },
+              { id: 'purple', label: '125% Overbet', color: '#7c3aed' },
+              { id: 'brown', label: 'Donk / Lead', color: '#7c4a2d' }
+            ],
+            matrix: {
+              ...buildMatrix([
+                ['raise', 'AKs, AQs, AJs, KQs, QJs, JTs, AKo, AQo, KQo', 100],
+                ['call', '99, 44, K9s, Q9s, J9s, T9s, 98s, 87s, 76s, 65s', 100]
+              ]),
+              'AA': { purple: 70, call: 30 }, 'A5s': { purple: 50, raise: 50 }, '54s': { brown: 60, call: 40 }
+            }
+          },
+          {
+            id: 'sim-pko-bb-vs-bu',
+            title: 'PKO BB vs BU — Bounty Cover',
+            format: 'PKO', field: 'Grande',
+            street: 'Preflop', heroPos: 'BB', villainPos: 'BU', stack: 28, pot: 5.5, potOdds: '2.6 to 1', board: '',
+            folded: ['UTG', 'UTG1', 'LJ', 'HJ', 'CO', 'SB'],
+            bets: { BU: 2.2, BB: 1.0 },
+            icm: { stage: 'PKO Mid-Late', bf: 1.05, jumpPct: 12, taxPct: 3, cover: 'Cover OK' },
+            notes: 'Cobrindo o bounty do BU, defesa fica mais ampla e 3-bets polarizadas ganham EV.',
+            actions: [
+              { id: 'fold', label: 'Fold', color: '#334155' },
+              { id: 'call', label: 'Call', color: '#3b82f6' },
+              { id: '3bet', label: '3-Bet', color: '#ef4444' },
+              { id: 'purple', label: '3-Bet Bluff', color: '#7c3aed' }
             ],
             matrix: {
               ...buildMatrix([
                 ['3bet', 'QQ+, AKs, AKo', 100],
-                ['call', 'JJ-22, AQs-A2s, KQs-K8s, QJs-Q9s, JTs-J9s, T9s-T8s, 98s-97s, 87s, 76s, 65s, AQo-A9o, KQo-KJo, QJo', 100],
-                ['fold', 'K7s-K2s, Q8s-Q2s, J8s-J2s, T7s-T2s, 96s-92s, 86s-32s, A8o-A2o, KTo-32o, QTo-32o', 100]
+                ['call', 'JJ-22, AQs-A2s, KQs-K6s, QJs-Q8s, JTs-J8s, T9s-T8s, 98s-97s, 87s, 76s, AQo-A7o, KQo-KTo', 100],
+                ['fold', 'K5s-32s, Q7s-32s, J7s-32s, A6o-32o, K9o-32o', 100]
               ]),
-              'A5s': { '3bet': 45, call: 55 }, 'AJo': { '3bet': 25, call: 75 }
-            }
-          },
-          {
-            id: 'sim-8max-co-vs-3bet-pko',
-            title: 'CO vs BU 3-Bet (PKO) — 8-Max',
-            format: 'PKO', field: 'Grande',
-            street: 'Preflop', heroPos: 'CO', villainPos: 'BU', stack: 35, pot: 12.5, potOdds: '2.3 to 1', board: '',
-            folded: ['UTG', 'UTG1', 'LJ', 'HJ', 'SB', 'BB'],
-            bets: { CO: 2.2, BU: 6.5 },
-            notes: 'Em PKO cobrindo o vilão, há incentivo extra para 4-bet jam com valor e bloqueadores.',
-            actions: [
-              { id: 'fold', label: 'Fold', color: '#475569' },
-              { id: 'call', label: 'Call', color: '#16a34a' },
-              { id: '4bet', label: '4-Bet Jam', color: '#dc2626' }
-            ],
-            matrix: {
-              ...buildMatrix([
-                ['4bet', 'KK+, AKs, AKo, A5s-A4s', 100],
-                ['call', 'QQ-77, AQs-A9s, KQs-KTs, QJs-QTs, JTs, T9s, 98s, AQo', 100],
-                ['fold', '66-22, A8s-A2s, K9s-32s, Q9s-32s, AJo-32o, KQo-32o', 100]
-              ]),
-              'QQ': { '4bet': 40, call: 60 }, 'AQs': { '4bet': 30, call: 70 }
+              'A4s': { purple: 65, call: 35 }
             }
           }
         ];
       }
 
+      function migrateSims(sims) {
+        if (!Array.isArray(sims)) return getDefaultSims();
+        return sims.map(sim => {
+          const actions = Array.isArray(sim.actions) && sim.actions.length
+            ? sim.actions.map(a => ({ id: a.id, label: a.label || a.id, color: a.color || '#334155' }))
+            : [{ id: 'fold', label: 'Fold', color: '#334155' }, { id: 'raise', label: 'Raise', color: '#22c55e' }];
+          const validIds = new Set(actions.map(a => a.id));
+          const matrix = {};
+          for (const [hand, weights] of Object.entries(sim.matrix || {})) {
+            const clean = {};
+            for (const [k, v] of Object.entries(weights || {})) {
+              const num = Number(v);
+              if (num > 0 && validIds.has(k)) clean[k] = num;
+            }
+            if (Object.keys(clean).length) matrix[hand] = clean;
+          }
+          const icm = {
+            stage: sim.icm?.stage || (sim.format === 'ICM' ? 'Bolha / FT' : 'Padrão'),
+            bf: Number(sim.icm?.bf ?? 1.15),
+            jumpPct: Number(sim.icm?.jumpPct ?? 15),
+            taxPct: Number(sim.icm?.taxPct ?? 5),
+            cover: sim.icm?.cover || 'Cover OK'
+          };
+          return { ...sim, actions, matrix, icm };
+        });
+      }
+
       let state = {
         sims: [],
+        customColors: [],
         stats: { total: 0, correct: 0, streak: 0, bestStreak: 0, byStreet: {}, bySim: {} },
         leaks: [],
+        errorQueue: [],
+        batches: [],
         meta: { updatedAt: new Date().toISOString() },
         sync: { key: '', url: '', anon: '', lastSync: null },
         activeTab: 'table',
         currentSim: null, currentHand: null, answered: false,
-        edId: null, edActions: [], edMatrix: {}, edBrush: null, isPainting: false
+        drill: { played: 0, correct: 0, errors: 0, errorMode: false, worst: {} },
+        rng: { last: 1, history: [1] },
+        timerId: null, timerLeft: 0,
+        edId: null, edActions: [], edMatrix: {}, edBrush: null, eraserMode: false, isPainting: false
       };
+
+      const getAllColors = () => [...BASE_COLORS, ...state.customColors];
 
       const touchUpdatedAt = () => {
         state.meta.updatedAt = new Date().toISOString();
@@ -955,44 +1153,56 @@
       function loadAll() {
         try {
           const s = JSON.parse(localStorage.getItem(SIMS_KEY) || 'null');
-          state.sims = Array.isArray(s) && s.length ? s : getDefaultSims();
+          state.sims = Array.isArray(s) && s.length ? migrateSims(s) : getDefaultSims();
         } catch { state.sims = getDefaultSims(); }
+        try { const cc = JSON.parse(localStorage.getItem(COLORS_KEY) || 'null'); if (Array.isArray(cc)) state.customColors = cc; } catch {}
         try { const st = JSON.parse(localStorage.getItem(STATS_KEY) || 'null'); if (st) state.stats = { ...state.stats, ...st }; } catch {}
         try { const lk = JSON.parse(localStorage.getItem(LEAKS_KEY) || 'null'); if (Array.isArray(lk)) state.leaks = lk; } catch {}
+        try { const eq = JSON.parse(localStorage.getItem(ERRORS_KEY) || 'null'); if (Array.isArray(eq)) state.errorQueue = eq; } catch {}
+        try { const bt = JSON.parse(localStorage.getItem(BATCHES_KEY) || 'null'); if (Array.isArray(bt)) state.batches = bt; } catch {}
         try { const mt = JSON.parse(localStorage.getItem(META_KEY) || 'null'); if (mt && mt.updatedAt) state.meta = mt; } catch {}
         try { const sy = JSON.parse(localStorage.getItem(SYNC_KEY) || 'null'); if (sy) state.sync = { ...state.sync, ...sy }; } catch {}
       }
-      const saveSims = () => { try { localStorage.setItem(SIMS_KEY, JSON.stringify(state.sims)); } catch {} touchUpdatedAt(); };
-      const saveStats = () => { try { localStorage.setItem(STATS_KEY, JSON.stringify(state.stats)); } catch {} touchUpdatedAt(); };
-      const saveLeaks = () => { try { localStorage.setItem(LEAKS_KEY, JSON.stringify(state.leaks)); } catch {} touchUpdatedAt(); };
-      const saveSyncCfg = () => { try { localStorage.setItem(SYNC_KEY, JSON.stringify(state.sync)); } catch {} };
+
+      function persistAllLocal() {
+        try {
+          localStorage.setItem(SIMS_KEY, JSON.stringify(state.sims));
+          localStorage.setItem(COLORS_KEY, JSON.stringify(state.customColors));
+          localStorage.setItem(STATS_KEY, JSON.stringify(state.stats));
+          localStorage.setItem(LEAKS_KEY, JSON.stringify(state.leaks));
+          localStorage.setItem(ERRORS_KEY, JSON.stringify(state.errorQueue));
+          localStorage.setItem(BATCHES_KEY, JSON.stringify(state.batches));
+        } catch {}
+        touchUpdatedAt();
+      }
 
       function getFullPayload() {
         return {
-          version: 'v4',
+          version: 'v5',
           updatedAt: state.meta.updatedAt || new Date().toISOString(),
           sims: state.sims,
+          customColors: state.customColors,
           stats: state.stats,
-          leaks: state.leaks
+          leaks: state.leaks,
+          errorQueue: state.errorQueue,
+          batches: state.batches
         };
       }
 
       function applyFullPayload(p) {
         if (!p || !Array.isArray(p.sims)) throw new Error('Payload inválido');
-        state.sims = p.sims;
+        state.sims = migrateSims(p.sims);
+        if (Array.isArray(p.customColors)) state.customColors = p.customColors;
         if (p.stats) state.stats = { ...state.stats, ...p.stats };
         if (Array.isArray(p.leaks)) state.leaks = p.leaks;
+        if (Array.isArray(p.errorQueue)) state.errorQueue = p.errorQueue;
+        if (Array.isArray(p.batches)) state.batches = p.batches;
         state.meta.updatedAt = p.updatedAt || new Date().toISOString();
-        localStorage.setItem(SIMS_KEY, JSON.stringify(state.sims));
-        localStorage.setItem(STATS_KEY, JSON.stringify(state.stats));
-        localStorage.setItem(LEAKS_KEY, JSON.stringify(state.leaks));
-        localStorage.setItem(META_KEY, JSON.stringify(state.meta));
-        updateMiniTopHUD();
-        populateSimFilter();
-        renderEdList();
+        persistAllLocal();
+        updateMiniTopHUD(); populateSimFilter(); renderEdList();
         if (state.sims.length) loadIntoEditor(state.sims[0].id);
-        renderHUD();
-        updateSyncMetaUI();
+        renderHUD(); updateSyncMetaUI();
+        dealHand();
       }
 
       let toastTimer;
@@ -1021,13 +1231,39 @@
             ? 'nav-tab whitespace-nowrap px-3 py-1.5 rounded-md text-xs font-semibold transition flex items-center gap-1.5 bg-emerald-600 text-white shadow'
             : 'nav-tab whitespace-nowrap px-3 py-1.5 rounded-md text-xs font-semibold transition flex items-center gap-1.5 text-slate-400 hover:text-white hover:bg-hnPanelAlt';
         });
-        ['table', 'editor', 'hud', 'cloud'].forEach(id => {
-          document.getElementById(`tab-${id}`).classList.toggle('hidden', tab !== id);
-        });
+        ['table', 'editor', 'hud', 'cloud'].forEach(id => document.getElementById(`tab-${id}`).classList.toggle('hidden', tab !== id));
         if (tab === 'table') { populateSimFilter(); if (!state.currentSim) dealHand(); }
         if (tab === 'editor') renderEdList();
         if (tab === 'hud') renderHUD();
         if (tab === 'cloud') updateSyncMetaUI();
+      }
+
+      function updateMiniTopHUD() {
+        const { total, correct } = state.stats;
+        document.getElementById('top-total').textContent = total;
+        document.getElementById('top-acc').textContent = `${total > 0 ? Math.round((correct / total) * 100) : 0}%`;
+        document.getElementById('top-errors').textContent = state.errorQueue.length;
+        document.getElementById('error-queue-count').textContent = state.errorQueue.length;
+      }
+
+      function rollRandomizer() {
+        const w1 = Math.max(5, Math.min(95, Number(document.getElementById('rng-weight-1').value) || 50));
+        const val = (Math.random() * 100) < w1 ? 1 : 2;
+        state.rng.last = val;
+        state.rng.history = [val, ...state.rng.history].slice(0, 8);
+        renderRandomizer();
+        return val;
+      }
+
+      function renderRandomizer() {
+        const badge = document.getElementById('rng-result-badge');
+        badge.textContent = String(state.rng.last);
+        badge.className = state.rng.last === 1
+          ? 'w-10 h-10 rounded-xl bg-emerald-500/20 border-2 border-emerald-400 flex items-center justify-center font-mono text-xl font-black text-emerald-300'
+          : 'w-10 h-10 rounded-xl bg-violet-500/20 border-2 border-violet-400 flex items-center justify-center font-mono text-xl font-black text-violet-300';
+        document.getElementById('rng-history').innerHTML = state.rng.history.map(v =>
+          `<span class="w-5 h-5 rounded flex items-center justify-center text-[10px] font-bold ${v === 1 ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-violet-500/20 text-violet-300 border border-violet-500/40'}">${v}</span>`
+        ).join('');
       }
 
       function cardHTML(rank, suitKey, size = 'md') {
@@ -1071,58 +1307,32 @@
             if (sum > 0) entries.forEach(([id, v]) => { const seg = document.createElement('div'); seg.style.width = `${(v / sum) * 100}%`; seg.style.backgroundColor = actMap[id].color; bg.appendChild(seg); });
             cell.appendChild(bg);
             const lbl = document.createElement('span'); lbl.className = 'cell-label'; lbl.textContent = hand; cell.appendChild(lbl);
-            cell.title = entries.length ? `${hand}: ` + entries.map(([id, v]) => `${actMap[id].label} ${Math.round((v / sum) * 100)}%`).join(' | ') : `${hand}: Sem range`;
+            cell.title = entries.length ? `${hand}: ` + entries.map(([id, v]) => `${actMap[id].label} ${Math.round((v / sum) * 100)}%`).join(' | ') : `${hand}: Vazio`;
             if (isEditor && onPaint) {
               cell.addEventListener('mousedown', e => { e.preventDefault(); state.isPainting = true; onPaint(hand); });
               cell.addEventListener('mouseenter', () => { if (state.isPainting) onPaint(hand); });
+              cell.addEventListener('touchstart', e => { e.preventDefault(); state.isPainting = true; onPaint(hand); }, { passive: false });
             }
             el.appendChild(cell);
           }
         }
       }
 
-      function updateMiniTopHUD() {
-        const { total, correct, streak } = state.stats;
-        document.getElementById('top-total').textContent = total;
-        document.getElementById('top-acc').textContent = `${total > 0 ? Math.round((correct / total) * 100) : 0}%`;
-        document.getElementById('top-streak').textContent = streak;
-      }
-
       function render8MaxSeats(sim, heroCardsHTML) {
         const heroIdx = Math.max(0, POS_8MAX.indexOf(sim.heroPos));
         const foldedSet = new Set(sim.folded || []);
         const bets = sim.bets || {};
-
         document.getElementById('table-seats').innerHTML = SEAT_SLOTS.map((slot, slotIdx) => {
           const pos = POS_8MAX[(heroIdx + slotIdx) % POS_8MAX.length];
-          const isHero = pos === sim.heroPos;
-          const isFolded = !isHero && foldedSet.has(pos);
-          const isVillain = !isHero && !isFolded && pos === sim.villainPos;
+          const isHero = pos === sim.heroPos, isFolded = !isHero && foldedSet.has(pos), isVillain = !isHero && !isFolded && pos === sim.villainPos;
           const betVal = bets[pos];
-
           const pillCls = isHero ? 'seat-pill seat-hero' : (isFolded ? 'seat-pill seat-folded' : (isVillain ? 'seat-pill seat-villain' : 'seat-pill'));
           const dealerHTML = pos === 'BU' ? `<span class="dealer-chip absolute -top-2 -right-2 w-5 h-5 rounded-full text-[10px] font-black flex items-center justify-center">D</span>` : '';
-
           let cardsLayer = '';
           if (isHero) cardsLayer = `<div class="absolute ${slot.cardsCls} flex items-center gap-0.5 z-20">${heroCardsHTML}</div>`;
           else if (!isFolded) cardsLayer = `<div class="absolute ${slot.cardsCls} flex items-center -space-x-2 z-10"><div class="card-back w-5 h-8 sm:w-6 sm:h-9 rounded-[3px]"></div><div class="card-back w-5 h-8 sm:w-6 sm:h-9 rounded-[3px]"></div></div>`;
-
-          const chipLayer = (!isFolded && betVal && Number(betVal) > 0)
-            ? `<div class="bet-chip absolute ${slot.chipCls} px-2 py-0.5 rounded-full text-[10px] font-mono font-bold text-amber-300 z-20">${Number(betVal).toFixed(1)}</div>`
-            : '';
-
-          return `
-            <div class="absolute ${slot.cls} z-20">
-              ${cardsLayer}
-              <div class="${pillCls} relative rounded-xl px-2.5 sm:px-3.5 py-1.5 min-w-[78px] sm:min-w-[96px] text-center">
-                ${dealerHTML}
-                <div class="text-[10px] sm:text-[11px] font-extrabold tracking-wide ${isHero ? 'text-sky-300' : (isFolded ? 'text-slate-500' : 'text-amber-300')}">${pos}</div>
-                <div class="text-[10px] sm:text-[11px] font-mono font-bold text-slate-200">${sim.stack} <span class="text-[9px] text-slate-400 font-normal">bb</span></div>
-                ${isFolded ? `<div class="text-[8px] font-mono uppercase text-slate-500 tracking-wider">FOLDED</div>` : ''}
-              </div>
-            </div>
-            ${chipLayer}
-          `;
+          const chipLayer = (!isFolded && betVal && Number(betVal) > 0) ? `<div class="bet-chip absolute ${slot.chipCls} px-2 py-0.5 rounded-full text-[10px] font-mono font-bold text-amber-300 z-20">${Number(betVal).toFixed(1)}</div>` : '';
+          return `<div class="absolute ${slot.cls} z-20">${cardsLayer}<div class="${pillCls} relative rounded-xl px-2.5 sm:px-3.5 py-1.5 min-w-[78px] sm:min-w-[96px] text-center">${dealerHTML}<div class="text-[10px] sm:text-[11px] font-extrabold tracking-wide ${isHero ? 'text-sky-300' : (isFolded ? 'text-slate-500' : 'text-amber-300')}">${pos}</div><div class="text-[10px] sm:text-[11px] font-mono font-bold text-slate-200">${sim.stack} <span class="text-[9px] text-slate-400 font-normal">bb</span></div>${isFolded ? `<div class="text-[8px] font-mono uppercase text-slate-500 tracking-wider">FOLDED</div>` : ''}</div></div>${chipLayer}`;
         }).join('');
       }
 
@@ -1133,37 +1343,89 @@
         if ([...sel.options].some(o => o.value === cur)) sel.value = cur;
       }
 
+      function updateDrillProgressUI() {
+        const target = Number(document.getElementById('tr-queue-size').value) || 0;
+        const pct = target > 0 ? Math.min(100, (state.drill.played / target) * 100) : 0;
+        document.getElementById('drill-mode-label').textContent = state.drill.errorMode ? '🎯 Modo Erros' : 'Lote Padrão';
+        document.getElementById('drill-mode-label').className = state.drill.errorMode
+          ? 'px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40 font-bold text-[10px] uppercase'
+          : 'px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-bold text-[10px] uppercase';
+        document.getElementById('drill-progress-txt').textContent = target > 0 ? `${state.drill.played} / ${target}` : `${state.drill.played} / ∞`;
+        document.getElementById('drill-acc-txt').textContent = `${state.drill.played > 0 ? Math.round((state.drill.correct / state.drill.played) * 100) : 0}%`;
+        document.getElementById('drill-progress-bar').style.width = `${pct}%`;
+      }
+
+      function startTimer() {
+        clearInterval(state.timerId);
+        const sec = Number(document.getElementById('tr-timer-sec').value) || 0;
+        const badge = document.getElementById('drill-timer-badge');
+        if (!sec) { badge.classList.add('hidden'); return; }
+        state.timerLeft = sec;
+        badge.classList.remove('hidden');
+        document.getElementById('drill-timer-val').textContent = String(state.timerLeft);
+        state.timerId = setInterval(() => {
+          if (state.answered) { clearInterval(state.timerId); return; }
+          state.timerLeft--;
+          document.getElementById('drill-timer-val').textContent = String(Math.max(0, state.timerLeft));
+          if (state.timerLeft <= 0) {
+            clearInterval(state.timerId);
+            const foldAct = state.currentSim?.actions.find(a => a.id === 'fold') || state.currentSim?.actions[0];
+            if (foldAct) submitAnswer(foldAct.id, true);
+          }
+        }, 1000);
+      }
+
       function dealHand() {
-        const st = document.getElementById('tr-filter-street').value, simId = document.getElementById('tr-filter-sim').value;
-        let pool = st === 'Todas' ? state.sims : state.sims.filter(s => s.street === st);
-        if (simId !== 'all') pool = pool.filter(s => s.id === simId);
+        const cat = document.getElementById('tr-hand-cat').value;
         const empty = document.getElementById('table-empty'), wrap = document.getElementById('table-wrapper');
-        if (!pool.length) { empty.classList.remove('hidden'); wrap.classList.add('hidden'); return; }
+        let sim, hand;
+
+        if (state.drill.errorMode && state.errorQueue.length) {
+          const item = state.errorQueue[Math.floor(Math.random() * state.errorQueue.length)];
+          sim = state.sims.find(s => s.id === item.simId) || state.sims[0];
+          hand = item.hand;
+        } else {
+          const st = document.getElementById('tr-filter-street').value, simId = document.getElementById('tr-filter-sim').value;
+          let pool = st === 'Todas' ? state.sims : state.sims.filter(s => s.street === st);
+          if (simId !== 'all') pool = pool.filter(s => s.id === simId);
+          if (!pool.length) { empty.classList.remove('hidden'); wrap.classList.add('hidden'); return; }
+          sim = pool[Math.floor(Math.random() * pool.length)];
+          const validHands = Object.keys(sim.matrix || {}).filter(h => Object.keys(getFreqs(sim, h)).length > 0 && matchesCategory(h, cat));
+          if (!validHands.length) { empty.classList.remove('hidden'); wrap.classList.add('hidden'); return; }
+          hand = validHands[Math.floor(Math.random() * validHands.length)];
+        }
+
         empty.classList.add('hidden'); wrap.classList.remove('hidden');
-
-        const sim = pool[Math.floor(Math.random() * pool.length)];
-        const validHands = Object.keys(sim.matrix || {}).filter(h => Object.keys(getFreqs(sim, h)).length > 0);
-        const hand = validHands.length ? validHands[Math.floor(Math.random() * validHands.length)] : 'AKs';
-
         state.currentSim = sim; state.currentHand = hand; state.answered = false;
 
         document.getElementById('tbl-street-badge').textContent = sim.street.toUpperCase();
         document.getElementById('tbl-format-badge').textContent = (sim.format || 'Vanilla').toUpperCase();
         document.getElementById('tbl-sim-title').textContent = sim.title;
         document.getElementById('tbl-hero-badge').textContent = `Hero: ${sim.heroPos}`;
-        document.getElementById('tbl-spr-badge').textContent = `SPR: ${sim.pot > 0 ? (sim.stack / sim.pot).toFixed(1) : '—'}x`;
-        document.getElementById('tbl-pot').textContent = `${Number(sim.pot).toFixed(1)} BB`;
+        document.getElementById('tbl-stack-badge').textContent = `Eff: ${sim.stack}bb`;
+        const spr = sim.pot > 0 ? (sim.stack / sim.pot).toFixed(1) : '—';
+        document.getElementById('tbl-spr-badge').textContent = `SPR: ${spr}x`;
+        const potVal = Number(sim.pot) || 0;
+        const mdf = potVal > 0 ? Math.round((potVal / (potVal + potVal * 0.5)) * 100) : 0;
+        document.getElementById('tbl-mdf-badge').textContent = `MDF: ~${mdf}%`;
+        document.getElementById('tbl-pot').textContent = `${potVal.toFixed(1)} BB`;
         document.getElementById('tbl-pot-odds').textContent = sim.potOdds || '—';
+
+        const icm = sim.icm || {};
+        document.getElementById('icm-stage').textContent = icm.stage || 'Padrão';
+        document.getElementById('icm-bf').textContent = `${Number(icm.bf || 1).toFixed(2)}x`;
+        document.getElementById('icm-jump').textContent = `${Number(icm.jumpPct || 0)}%`;
+        document.getElementById('icm-tax').textContent = `${Number(icm.taxPct || 0)}%`;
+        document.getElementById('icm-cover-badge').textContent = icm.cover || 'Cover OK';
 
         const [c1, c2, kind] = randomSuits(hand);
         render8MaxSeats(sim, cardHTML(c1.rank, c1.suit, 'lg') + cardHTML(c2.rank, c2.suit, 'lg'));
-
         document.getElementById('tbl-board-cards').innerHTML = parseBoard(sim.board).map(c => cardHTML(c.rank, c.suit, 'md')).join('');
         document.getElementById('tbl-hand-text').textContent = hand;
         document.getElementById('tbl-hand-kind').textContent = kind;
 
         const bar = document.getElementById('tbl-action-bar');
-        bar.innerHTML = sim.actions.map((a, i) => `<button data-act="${a.id}" class="tr-act-btn px-4 py-2 rounded-lg font-bold text-xs text-white border transition active:scale-95 shadow flex items-center gap-2" style="background-color:${a.color}33; border-color:${a.color}"><span>${a.label}</span><kbd class="text-[9px] font-mono px-1 py-0.5 rounded bg-black/40">${i + 1}</kbd></button>`).join('');
+        bar.innerHTML = sim.actions.map((a, i) => `<button type="button" data-act="${a.id}" class="tr-act-btn px-3.5 py-2 rounded-lg font-bold text-xs text-white border transition active:scale-95 shadow flex items-center gap-2" style="background-color:${a.color}33; border-color:${a.color}"><span>${a.label}</span><kbd class="text-[9px] font-mono px-1 py-0.5 rounded bg-black/40">${i + 1}</kbd></button>`).join('');
         bar.querySelectorAll('.tr-act-btn').forEach(b => b.addEventListener('click', () => submitAnswer(b.dataset.act)));
 
         document.getElementById('popup-hand-badge').textContent = hand;
@@ -1173,35 +1435,65 @@
         document.getElementById('leak-saved-badge').classList.add('hidden');
         document.getElementById('popup-freqs-section').classList.add('opacity-40');
         document.getElementById('popup-freq-bars').innerHTML = sim.actions.map(a => `<div class="space-y-1"><div class="flex justify-between text-[11px] font-mono"><span class="text-slate-300">${a.label}</span><span class="text-slate-500">--%</span></div><div class="w-full h-2 rounded bg-hnBg overflow-hidden border border-hnBorder"><div class="h-full" style="width:0%; background:${a.color}"></div></div></div>`).join('');
-        document.getElementById('popup-notes').textContent = 'Responda para visualizar a nota estratégica.';
+        document.getElementById('popup-notes').textContent = 'Responda para visualizar a nota estratégica e ICM.';
         document.getElementById('popup-matrix-lock').classList.remove('hidden');
         renderMatrix(document.getElementById('popup-matrix-grid'), sim, { highlight: hand });
+        updateDrillProgressUI();
+        startTimer();
       }
 
-      function submitAnswer(chosenId) {
+      function submitAnswer(chosenId, timedOut = false) {
         if (state.answered || !state.currentSim) return;
         state.answered = true;
-        const sim = state.currentSim, hand = state.currentHand, mode = document.getElementById('tr-eval-mode').value, freqs = getFreqs(sim, hand);
-        let bestId = null, bestFreq = -1;
-        for (const [k, v] of Object.entries(freqs)) if (v > bestFreq) { bestFreq = v; bestId = k; }
+        clearInterval(state.timerId);
+        const sim = state.currentSim, hand = state.currentHand;
+        const strict = document.getElementById('tr-strict-mode').value === 'strict';
+        const freqs = getFreqs(sim, hand);
+        const sortedFreqs = Object.entries(freqs).sort((a, b) => b[1] - a[1]);
+        const bestId = sortedFreqs[0]?.[0] || null;
+        const bestFreq = sortedFreqs[0]?.[1] || 0;
+        const secondId = sortedFreqs[1]?.[0] || bestId;
         const chosenFreq = freqs[chosenId] || 0;
-        const isWin = chosenId === bestId || (mode === 'mixed' && chosenFreq > 0);
-        const isMixed = chosenId !== bestId && chosenFreq > 0 && mode === 'mixed';
+
+        let isWin = false, isMixed = false;
+        if (strict && sortedFreqs.length > 1) {
+          const expectedAct = state.rng.last === 1 ? bestId : secondId;
+          isWin = !timedOut && chosenId === expectedAct;
+        } else {
+          isWin = !timedOut && (chosenId === bestId || chosenFreq > 0);
+          isMixed = !timedOut && chosenId !== bestId && chosenFreq > 0;
+        }
+
         const chosenAct = sim.actions.find(a => a.id === chosenId) || { label: chosenId };
         const bestAct = sim.actions.find(a => a.id === bestId) || { label: '—' };
 
         state.stats.total++;
-        if (isWin) { state.stats.correct++; state.stats.streak++; if (state.stats.streak > state.stats.bestStreak) state.stats.bestStreak = state.stats.streak; }
-        else state.stats.streak = 0;
+        state.drill.played++;
+        if (isWin) {
+          state.stats.correct++; state.drill.correct++; state.stats.streak++;
+          state.errorQueue = state.errorQueue.filter(e => !(e.simId === sim.id && e.hand === hand));
+        } else {
+          state.stats.streak = 0; state.drill.errors++;
+          if (!state.errorQueue.some(e => e.simId === sim.id && e.hand === hand)) {
+            state.errorQueue.unshift({ simId: sim.id, simTitle: sim.title, hand, chosen: chosenAct.label, best: bestAct.label, ts: Date.now() });
+            if (state.errorQueue.length > 200) state.errorQueue.length = 200;
+          }
+          const key = `${sim.title} • ${hand}`;
+          state.drill.worst[key] = (state.drill.worst[key] || 0) + 1;
+        }
+
         if (!state.stats.byStreet[sim.street]) state.stats.byStreet[sim.street] = { total: 0, correct: 0 };
         state.stats.byStreet[sim.street].total++; if (isWin) state.stats.byStreet[sim.street].correct++;
         if (!state.stats.bySim[sim.title]) state.stats.bySim[sim.title] = { total: 0, correct: 0 };
         state.stats.bySim[sim.title].total++; if (isWin) state.stats.bySim[sim.title].correct++;
-        saveStats(); updateMiniTopHUD();
+        persistAllLocal(); updateMiniTopHUD(); updateDrillProgressUI();
 
         document.querySelectorAll('.tr-act-btn').forEach(b => { b.disabled = true; b.classList.add('opacity-50', 'cursor-not-allowed'); });
         const fb = document.getElementById('popup-feedback');
-        if (isWin && !isMixed) {
+        if (timedOut) {
+          fb.className = 'rounded-xl border border-rose-500/40 bg-rose-500/10 p-3 text-left';
+          fb.innerHTML = `<div class="text-sm font-extrabold text-rose-400">⏱ Tempo Esgotado</div><p class="text-[11px] text-slate-300 mt-0.5">Gabarito: <strong>${bestAct.label}</strong> (${Math.round(bestFreq)}%).</p>`;
+        } else if (isWin && !isMixed) {
           fb.className = 'rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-3 text-left';
           fb.innerHTML = `<div class="text-sm font-extrabold text-emerald-400">✓ Ação Correta!</div><p class="text-[11px] text-slate-300 mt-0.5">Você escolheu <strong>${chosenAct.label}</strong> (${Math.round(chosenFreq)}%).</p>`;
         } else if (isMixed) {
@@ -1219,6 +1511,35 @@
         }).join('');
         document.getElementById('popup-notes').textContent = sim.notes || 'Sem nota estratégica cadastrada.';
         document.getElementById('popup-matrix-lock').classList.add('hidden');
+
+        const target = Number(document.getElementById('tr-queue-size').value) || 0;
+        if (target > 0 && state.drill.played >= target) openBatchReport(target);
+      }
+
+      function openBatchReport(target) {
+        const acc = state.drill.played > 0 ? (state.drill.correct / state.drill.played) * 100 : 0;
+        const prev = state.batches[0];
+        const delta = prev ? (acc - prev.acc) : null;
+        const batch = { id: Date.now(), size: target, played: state.drill.played, correct: state.drill.correct, errors: state.drill.errors, acc: Number(acc.toFixed(1)), mode: state.drill.errorMode ? 'Erros' : 'Padrão', ts: new Date().toISOString() };
+        state.batches.unshift(batch);
+        if (state.batches.length > 50) state.batches.length = 50;
+        persistAllLocal();
+
+        document.getElementById('rep-meta').textContent = `Lote ${batch.mode} • ${batch.played} mãos`;
+        document.getElementById('rep-acc').textContent = `${acc.toFixed(1)}%`;
+        document.getElementById('rep-delta').textContent = delta === null ? '—' : `${delta >= 0 ? '+' : ''}${delta.toFixed(1)}%`;
+        document.getElementById('rep-errors').textContent = String(state.drill.errors);
+        const worstArr = Object.entries(state.drill.worst).sort((a, b) => b[1] - a[1]).slice(0, 6);
+        document.getElementById('rep-worst').innerHTML = worstArr.length
+          ? worstArr.map(([k, c]) => `<div class="flex justify-between bg-hnBg border border-hnBorder rounded px-2.5 py-1.5"><span class="text-slate-200">${k}</span><span class="text-rose-400 font-bold">${c}x</span></div>`).join('')
+          : `<div class="text-emerald-400">Zero erros no lote!</div>`;
+        const m = document.getElementById('report-modal'); m.classList.remove('hidden'); m.classList.add('flex');
+      }
+
+      function resetDrillQueue(errorMode = false) {
+        state.drill = { played: 0, correct: 0, errors: 0, errorMode, worst: {} };
+        updateDrillProgressUI();
+        dealHand();
       }
 
       // Editor
@@ -1231,48 +1552,58 @@
       function renderEdList() {
         const q = document.getElementById('ed-search').value.trim().toLowerCase(), st = document.getElementById('ed-filter-street').value;
         const filtered = state.sims.filter(s => (st === 'Todas' || s.street === st) && (!q || s.title.toLowerCase().includes(q) || s.heroPos.toLowerCase().includes(q)));
-        document.getElementById('ed-sim-list').innerHTML = filtered.length ? filtered.map(s => `<div data-id="${s.id}" class="ed-item p-2.5 rounded-lg border cursor-pointer transition ${state.edId === s.id ? 'bg-emerald-500/10 border-emerald-500/50 text-white' : 'bg-hnBg border-hnBorder hover:border-slate-500 text-slate-300'}"><div class="flex items-center justify-between gap-2"><span class="text-xs font-bold truncate">${s.title}</span><span class="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-hnPanelAlt text-emerald-300 border border-hnBorder">${s.street}</span></div><div class="text-[10px] font-mono text-slate-400 mt-1">${s.format || 'Vanilla'} • Hero: ${s.heroPos} • ${s.stack}bb</div></div>`).join('') : `<p class="text-xs text-slate-500 text-center py-6">Nenhum resultado.</p>`;
+        document.getElementById('ed-sim-list').innerHTML = filtered.length ? filtered.map(s => `<div data-id="${s.id}" class="ed-item p-2.5 rounded-lg border cursor-pointer transition ${state.edId === s.id ? 'bg-emerald-500/10 border-emerald-500/50 text-white' : 'bg-hnBg border-hnBorder hover:border-slate-500 text-slate-300'}"><div class="flex items-center justify-between gap-2"><span class="text-xs font-bold truncate">${s.title}</span><span class="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-hnPanelAlt text-emerald-300 border border-hnBorder">${s.format || 'Vanilla'}</span></div><div class="text-[10px] font-mono text-slate-400 mt-1">${s.street} • Hero: ${s.heroPos} • BF ${s.icm?.bf || 1}x</div></div>`).join('') : `<p class="text-xs text-slate-500 text-center py-6">Nenhum resultado.</p>`;
         document.querySelectorAll('.ed-item').forEach(el => el.addEventListener('click', () => loadIntoEditor(el.dataset.id)));
       }
 
       function newInEditor() {
-        state.edId = null;
-        document.getElementById('ed-heading').textContent = 'Nova Simulação (8-Max)';
+        state.edId = null; state.eraserMode = false;
+        document.getElementById('ed-heading').textContent = 'Nova Simulação (8-Max + ICM)';
         document.getElementById('btn-ed-duplicate').classList.add('hidden'); document.getElementById('btn-ed-delete').classList.add('hidden');
         ['ed-title', 'ed-pot-odds', 'ed-board', 'ed-notes', 'upi-input'].forEach(id => document.getElementById(id).value = '');
         document.getElementById('upi-preview-box').classList.add('hidden');
-        document.getElementById('ed-format').value = 'Vanilla';
-        document.getElementById('ed-field').value = 'Pequeno/Médio';
+        document.getElementById('ed-format').value = 'ICM'; document.getElementById('ed-field').value = 'Grande';
         document.getElementById('ed-street').value = 'Preflop'; document.getElementById('ed-hero-pos').value = 'BU'; document.getElementById('ed-villain-pos').value = 'BB';
-        document.getElementById('ed-stack').value = '25'; document.getElementById('ed-pot').value = '3.5';
+        document.getElementById('ed-stack').value = '15'; document.getElementById('ed-pot').value = '3.5';
+        document.getElementById('ed-icm-stage').value = 'Bolha'; document.getElementById('ed-icm-bf').value = '1.35';
+        document.getElementById('ed-icm-jump').value = '20'; document.getElementById('ed-icm-tax').value = '7'; document.getElementById('ed-icm-cover').value = 'Bubble Risk';
         buildEditorSeatControls([], { SB: 0.5, BB: 1.0 });
-        state.edActions = [{ id: 'fold', label: 'Fold', color: '#475569' }, { id: 'call', label: 'Call', color: '#16a34a' }, { id: 'raise', label: 'Raise', color: '#dc2626' }];
-        state.edMatrix = {}; state.edBrush = state.edActions[0].id;
-        renderEdActions(); renderEdBrushes(); renderEdMatrix(); renderEdList();
+        state.edActions = [
+          { id: 'fold', label: 'Fold', color: '#334155' },
+          { id: 'raise', label: '33% C-Bet', color: '#22c55e' },
+          { id: 'purple', label: '125% Overbet', color: '#7c3aed' },
+          { id: 'brown', label: 'Check / Trap', color: '#7c4a2d' }
+        ];
+        state.edMatrix = {}; state.edBrush = state.edActions[1].id;
+        updateEraserBtn(); renderEdActions(); renderEdBrushes(); renderEdMatrix(); renderEdList();
       }
 
       function loadIntoEditor(id) {
         const s = state.sims.find(x => x.id === id); if (!s) return;
-        state.edId = s.id;
+        state.edId = s.id; state.eraserMode = false;
         document.getElementById('ed-heading').textContent = `Editando: ${s.title}`;
         document.getElementById('btn-ed-duplicate').classList.remove('hidden'); document.getElementById('btn-ed-delete').classList.remove('hidden');
-        document.getElementById('ed-title').value = s.title;
-        document.getElementById('ed-format').value = s.format || 'Vanilla';
-        document.getElementById('ed-field').value = s.field || 'Pequeno/Médio';
+        document.getElementById('ed-title').value = s.title; document.getElementById('ed-format').value = s.format || 'Vanilla'; document.getElementById('ed-field').value = s.field || 'Pequeno/Médio';
         document.getElementById('ed-street').value = s.street; document.getElementById('ed-pot-odds').value = s.potOdds || '';
         document.getElementById('ed-hero-pos').value = s.heroPos; document.getElementById('ed-villain-pos').value = s.villainPos || '';
         document.getElementById('ed-stack').value = s.stack; document.getElementById('ed-pot').value = s.pot;
         document.getElementById('ed-board').value = s.board || ''; document.getElementById('ed-notes').value = s.notes || '';
+        document.getElementById('ed-icm-stage').value = s.icm?.stage || '';
+        document.getElementById('ed-icm-bf').value = s.icm?.bf ?? 1.15;
+        document.getElementById('ed-icm-jump').value = s.icm?.jumpPct ?? 15;
+        document.getElementById('ed-icm-tax').value = s.icm?.taxPct ?? 5;
+        document.getElementById('ed-icm-cover').value = s.icm?.cover || 'Cover OK';
         document.getElementById('upi-preview-box').classList.add('hidden');
         buildEditorSeatControls(s.folded || [], s.bets || {});
         state.edActions = JSON.parse(JSON.stringify(s.actions)); state.edMatrix = JSON.parse(JSON.stringify(s.matrix || {}));
         state.edBrush = state.edActions[0]?.id || null;
-        renderEdActions(); renderEdBrushes(); renderEdMatrix(); renderEdList();
+        updateEraserBtn(); renderEdActions(); renderEdBrushes(); renderEdMatrix(); renderEdList();
       }
 
       function renderEdActions() {
         const wrap = document.getElementById('ed-actions-list');
-        wrap.innerHTML = state.edActions.map((a, i) => `<div class="flex items-center gap-1.5"><input type="text" data-i="${i}" value="${a.label}" class="ed-act-lbl flex-1 bg-hnPanel border border-hnBorder rounded px-2 py-1 text-xs text-white"><select data-i="${i}" class="ed-act-col bg-hnPanel border border-hnBorder rounded px-1.5 py-1 text-[11px] text-white">${ACTION_COLORS.map(c => `<option value="${c.hex}" ${a.color === c.hex ? 'selected' : ''}>${c.name}</option>`).join('')}</select><button data-i="${i}" class="ed-act-del px-2 py-1 rounded bg-rose-500/10 text-rose-400 text-xs font-bold border border-rose-500/30">✕</button></div>`).join('');
+        const palette = getAllColors();
+        wrap.innerHTML = state.edActions.map((a, i) => `<div class="flex items-center gap-1.5"><input type="text" data-i="${i}" value="${a.label}" class="ed-act-lbl flex-1 bg-hnPanel border border-hnBorder rounded px-2 py-1 text-xs text-white"><select data-i="${i}" class="ed-act-col bg-hnPanel border border-hnBorder rounded px-1.5 py-1 text-[11px] text-white">${palette.map(c => `<option value="${c.hex}" ${a.color.toLowerCase() === c.hex.toLowerCase() ? 'selected' : ''}>${c.name}</option>`).join('')}</select><button type="button" data-i="${i}" class="ed-act-del px-2 py-1 rounded bg-rose-500/10 text-rose-400 text-xs font-bold border border-rose-500/30">✕</button></div>`).join('');
         wrap.querySelectorAll('.ed-act-lbl').forEach(inp => inp.addEventListener('input', e => { state.edActions[e.target.dataset.i].label = e.target.value; renderEdBrushes(); }));
         wrap.querySelectorAll('.ed-act-col').forEach(sel => sel.addEventListener('change', e => { state.edActions[e.target.dataset.i].color = e.target.value; renderEdBrushes(); renderEdMatrix(); }));
         wrap.querySelectorAll('.ed-act-del').forEach(btn => btn.addEventListener('click', e => {
@@ -1285,14 +1616,22 @@
 
       function renderEdBrushes() {
         const wrap = document.getElementById('ed-painter-brushes');
-        wrap.innerHTML = state.edActions.map(a => `<button data-id="${a.id}" class="ed-brush px-2.5 py-1 rounded text-[11px] font-bold border transition flex items-center gap-1.5 ${state.edBrush === a.id ? 'text-white ring-1 ring-white' : 'text-slate-300 opacity-75 hover:opacity-100'}" style="background:${a.color}33; border-color:${a.color}"><span class="w-2 h-2 rounded-full" style="background:${a.color}"></span>${a.label}</button>`).join('');
-        wrap.querySelectorAll('.ed-brush').forEach(b => b.addEventListener('click', () => { state.edBrush = b.dataset.id; renderEdBrushes(); }));
+        wrap.innerHTML = state.edActions.map(a => `<button type="button" data-id="${a.id}" class="ed-brush px-2.5 py-1 rounded text-[11px] font-bold border transition flex items-center gap-1.5 ${!state.eraserMode && state.edBrush === a.id ? 'text-white ring-1 ring-white' : 'text-slate-300 opacity-75 hover:opacity-100'}" style="background:${a.color}33; border-color:${a.color}"><span class="w-2 h-2 rounded-full" style="background:${a.color}"></span>${a.label}</button>`).join('');
+        wrap.querySelectorAll('.ed-brush').forEach(b => b.addEventListener('click', () => { state.eraserMode = false; state.edBrush = b.dataset.id; updateEraserBtn(); renderEdBrushes(); }));
+      }
+
+      function updateEraserBtn() {
+        const btn = document.getElementById('btn-ed-eraser');
+        btn.className = state.eraserMode
+          ? 'px-2.5 py-1 rounded text-[11px] font-bold border border-amber-400 bg-amber-500/20 text-amber-200 ring-1 ring-amber-400 transition'
+          : 'px-2.5 py-1 rounded text-[11px] font-bold border border-slate-600 bg-slate-800/70 text-slate-200 hover:border-white transition';
       }
 
       function renderEdMatrix() {
         renderMatrix(document.getElementById('ed-matrix-grid'), { actions: state.edActions, matrix: state.edMatrix }, {
           isEditor: true,
           onPaint: hand => {
+            if (state.eraserMode) { delete state.edMatrix[hand]; renderEdMatrix(); return; }
             if (!state.edBrush) return;
             const f = Number(document.getElementById('ed-painter-freq').value) || 100;
             if (f === 100) state.edMatrix[hand] = { [state.edBrush]: 100 };
@@ -1300,6 +1639,137 @@
             renderEdMatrix();
           }
         });
+      }
+
+      function loadImageToOCR(file) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.getElementById('ocr-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = img.width; canvas.height = img.height;
+            ctx.drawImage(img, 0, 0);
+            document.getElementById('ocr-placeholder').classList.add('hidden');
+            document.getElementById('ocr-status').textContent = `Imagem ${img.width}x${img.height} carregada.`;
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function hexToRgb(hex) {
+        const clean = hex.replace('#', '');
+        return [parseInt(clean.slice(0, 2), 16), parseInt(clean.slice(2, 4), 16), parseInt(clean.slice(4, 6), 16)];
+      }
+
+      function scanOCRGrid() {
+        const canvas = document.getElementById('ocr-canvas');
+        if (!canvas.width || !canvas.height) return toast('Carregue um print primeiro.', true);
+        const ctx = canvas.getContext('2d');
+        const padX = (Number(document.getElementById('ocr-pad-x').value) || 0) / 100;
+        const padY = (Number(document.getElementById('ocr-pad-y').value) || 0) / 100;
+        const x0 = canvas.width * padX, y0 = canvas.height * padY;
+        const gw = canvas.width * (1 - padX * 2), gh = canvas.height * (1 - padY * 2);
+        const cw = gw / 13, ch = gh / 13;
+
+        const actionRgbs = state.edActions.map(a => ({ id: a.id, rgb: hexToRgb(a.color) }));
+        let scanned = 0;
+
+        for (let r = 0; r < 13; r++) {
+          for (let c = 0; c < 13; c++) {
+            const hand = getMatrixHand(r, c);
+            const counts = {};
+            for (let s = 1; s <= 5; s++) {
+              const px = Math.floor(x0 + c * cw + (cw * s) / 6);
+              const py = Math.floor(y0 + r * ch + ch * 0.5);
+              const d = ctx.getImageData(px, py, 1, 1).data;
+              let best = null, bestDist = Infinity;
+              for (const act of actionRgbs) {
+                const dist = Math.hypot(d[0] - act.rgb[0], d[1] - act.rgb[1], d[2] - act.rgb[2]);
+                if (dist < bestDist) { bestDist = dist; best = act.id; }
+              }
+              if (best && bestDist < 135) counts[best] = (counts[best] || 0) + 20;
+            }
+            if (Object.keys(counts).length) {
+              state.edMatrix[hand] = counts;
+              scanned++;
+            }
+          }
+        }
+        renderEdMatrix();
+        document.getElementById('ocr-status').textContent = `Grade lida: ${scanned}/169 células preenchidas.`;
+        toast(`Print importado (${scanned} células)!`);
+      }
+
+      function parseWeightedUPI(text, actions, fallbackBrushId) {
+        const lines = text.split(/\r?\n|\|/).map(l => l.trim()).filter(Boolean);
+        const parsedMatrix = {}, warnings = [], errors = [];
+        let appliedCount = 0;
+        const palette = getAllColors();
+
+        const matchAction = (raw) => {
+          const norm = raw.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+          for (const pal of palette) {
+            if (pal.aliases && pal.aliases.includes(norm)) {
+              const byId = actions.find(a => a.id === pal.key);
+              if (byId) return byId.id;
+              const byColor = actions.find(a => (a.color || '').toLowerCase() === pal.hex.toLowerCase());
+              if (byColor) return byColor.id;
+            }
+          }
+          const f = actions.find(a => {
+            const an = a.label.toLowerCase().replace(/[^a-z0-9]/g, '');
+            return an === norm || a.id.toLowerCase() === norm || an.includes(norm) || norm.includes(an);
+          });
+          return f ? f.id : null;
+        };
+
+        for (const line of lines) {
+          let actId = fallbackBrushId, part = line;
+          const idx = line.indexOf(':');
+          if (idx !== -1) { const m = matchAction(line.slice(0, idx)); if (m) { actId = m; part = line.slice(idx + 1); } }
+          if (!actId) { errors.push('Selecione um pincel.'); continue; }
+          for (const tok of part.split(',').map(t => t.trim()).filter(Boolean)) {
+            let weight = 100, spec = tok;
+            if (tok.includes(':')) {
+              const [h, w] = tok.split(':'); spec = h.trim();
+              const num = parseFloat(w);
+              if (Number.isNaN(num) || num < 0) { errors.push(`Peso inválido: "${tok}".`); continue; }
+              weight = num <= 1 ? num * 100 : num;
+            }
+            const hands = expandHandToken(spec);
+            if (!hands.length) { errors.push(`Mão inválida: "${spec}".`); continue; }
+            for (const h of hands) {
+              if (!parsedMatrix[h]) parsedMatrix[h] = {};
+              parsedMatrix[h][actId] = (parsedMatrix[h][actId] || 0) + weight;
+              appliedCount++;
+            }
+          }
+        }
+        for (const [h, map] of Object.entries(parsedMatrix)) {
+          const sum = Object.values(map).reduce((a, b) => a + b, 0);
+          if (sum > 100.5) warnings.push(`${h} (${Math.round(sum)}%)`);
+        }
+        return { parsedMatrix, warnings, errors, appliedCount };
+      }
+
+      function runUPIPreview(apply = false) {
+        const res = parseWeightedUPI(document.getElementById('upi-input').value, state.edActions, state.edBrush);
+        const box = document.getElementById('upi-preview-box');
+        box.classList.remove('hidden');
+        box.innerHTML = `<div class="text-emerald-400 font-mono">Prévia: ${Object.keys(res.parsedMatrix).length} mãos (${res.appliedCount} entradas).</div>` +
+          (res.errors.length ? `<div class="text-rose-400 font-mono">Erros: ${res.errors.join(' | ')}</div>` : '') +
+          (res.warnings.length ? `<div class="text-amber-300 font-mono">Conflitos: ${res.warnings.slice(0, 6).join(', ')}</div>` : '');
+        if (apply) {
+          if (res.errors.length) return toast('Corrija os erros antes de aplicar.', true);
+          for (const [h, map] of Object.entries(res.parsedMatrix)) {
+            const sum = Object.values(map).reduce((a, b) => a + b, 0), norm = {};
+            for (const [k, v] of Object.entries(map)) norm[k] = sum > 100 ? (v / sum) * 100 : v;
+            state.edMatrix[h] = norm;
+          }
+          renderEdMatrix(); toast('Range aplicado!');
+        }
       }
 
       function buildBoardPicker() {
@@ -1314,31 +1784,13 @@
         }));
       }
 
-      function runUPIPreview(apply = false) {
-        const res = parseWeightedUPI(document.getElementById('upi-input').value, state.edActions, state.edBrush);
-        const box = document.getElementById('upi-preview-box');
-        box.classList.remove('hidden');
-        box.innerHTML = `<div class="text-emerald-400 font-mono">Prévia: ${Object.keys(res.parsedMatrix).length} mãos (${res.appliedCount} entradas).</div>` +
-          (res.errors.length ? `<div class="text-rose-400 font-mono">Erros: ${res.errors.join(' | ')}</div>` : '') +
-          (res.warnings.length ? `<div class="text-amber-300 font-mono">Conflitos (&gt;100%): ${res.warnings.slice(0, 6).join(', ')}</div>` : '');
-        if (apply) {
-          if (res.errors.length) return toast('Corrija os erros antes de aplicar.', true);
-          for (const [h, map] of Object.entries(res.parsedMatrix)) {
-            const sum = Object.values(map).reduce((a, b) => a + b, 0), norm = {};
-            for (const [k, v] of Object.entries(map)) norm[k] = sum > 100 ? (v / sum) * 100 : v;
-            state.edMatrix[h] = norm;
-          }
-          renderEdMatrix(); toast('Range aplicado!');
-        }
-      }
-
       // HUD
       const barColor = p => p >= 80 ? 'bg-emerald-500' : (p >= 60 ? 'bg-amber-500' : 'bg-rose-500');
       function renderHUD() {
-        const { total, correct, streak, byStreet, bySim } = state.stats;
+        const { total, correct, byStreet, bySim } = state.stats;
         document.getElementById('hud-total').textContent = total;
         document.getElementById('hud-acc').textContent = `${total > 0 ? ((correct / total) * 100).toFixed(1) : '0.0'}%`;
-        document.getElementById('hud-streak').textContent = streak;
+        document.getElementById('hud-errors').textContent = state.errorQueue.length;
         let bestSt = '—', bestPct = -1;
         for (const st of ['Preflop', 'Flop', 'Turn', 'River']) { const d = byStreet[st]; if (d && d.total > 0) { const p = (d.correct / d.total) * 100; if (p > bestPct) { bestPct = p; bestSt = `${st} (${p.toFixed(0)}%)`; } } }
         document.getElementById('hud-best-street').textContent = bestSt;
@@ -1346,6 +1798,9 @@
         const counts = {}; state.leaks.forEach(l => counts[l.tag] = (counts[l.tag] || 0) + 1);
         const lKeys = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
         document.getElementById('hud-leaks-list').innerHTML = lKeys.length ? lKeys.map(k => `<div class="flex items-center justify-between bg-hnBg border border-hnBorder rounded-lg px-3 py-2 text-xs"><span class="text-amber-300 font-semibold">${k}</span><span class="font-mono font-bold text-white bg-amber-500/20 px-2 py-0.5 rounded">${counts[k]}x</span></div>`).join('') : `<p class="text-xs text-slate-500 text-center py-4">Nenhum leak registrado.</p>`;
+        document.getElementById('hud-batches-list').innerHTML = state.batches.length
+          ? state.batches.map(b => `<div class="flex items-center justify-between bg-hnBg border border-hnBorder rounded-lg px-3 py-2 text-xs font-mono"><span class="text-slate-200">${b.mode} • ${b.played} mãos</span><span class="text-emerald-400 font-bold">${b.acc}%</span><span class="text-rose-400">${b.errors} erros</span></div>`).join('')
+          : `<p class="text-xs text-slate-500 text-center py-4">Nenhum lote finalizado ainda.</p>`;
         const keys = Object.keys(bySim);
         document.getElementById('hud-by-sim').innerHTML = keys.length ? keys.map(k => { const d = bySim[k], p = d.total > 0 ? (d.correct / d.total) * 100 : 0; return `<tr><td class="py-2.5 pr-3 font-medium text-slate-200">${k}</td><td class="py-2.5 px-2 text-center font-mono text-slate-300">${d.total}</td><td class="py-2.5 px-2 text-center font-mono text-slate-300">${d.correct}</td><td class="py-2.5 pl-2"><div class="flex items-center gap-2"><div class="flex-1 h-2 rounded bg-hnBg overflow-hidden border border-hnBorder"><div class="h-full ${barColor(p)}" style="width:${p}%"></div></div><span class="font-mono text-[11px] font-bold text-slate-200 w-9 text-right">${p.toFixed(0)}%</span></div></td></tr>`; }).join('') : `<tr><td colspan="4" class="py-8 text-center text-slate-500">Nenhuma mão treinada ainda.</td></tr>`;
         renderMTTComparison();
@@ -1367,12 +1822,11 @@
         }).join('');
       }
 
-      // JSON Export / Import helpers
-      function exportBackupJSON() {
-        const blob = new Blob([JSON.stringify(getFullPayload(), null, 2)], { type: 'application/json' });
+      function exportBackupJSON(customObj = null, filename = 'pokerlab_v5_backup.json') {
+        const blob = new Blob([JSON.stringify(customObj || getFullPayload(), null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob), a = document.createElement('a');
-        a.href = url; a.download = 'pokerlab_v4_backup.json'; a.click(); URL.revokeObjectURL(url);
-        toast('Backup JSON exportado!');
+        a.href = url; a.download = filename; a.click(); URL.revokeObjectURL(url);
+        toast('JSON exportado!');
       }
 
       function handleImportJSON(file) {
@@ -1381,19 +1835,14 @@
         r.onload = () => {
           try {
             const p = JSON.parse(r.result);
-            if (Array.isArray(p)) {
-              state.sims = p; saveSims(); renderEdList(); populateSimFilter();
-              if (state.sims.length) loadIntoEditor(state.sims[0].id);
-            } else {
-              applyFullPayload(p);
-            }
-            toast('Backup JSON importado com sucesso!');
+            if (Array.isArray(p)) { state.sims = migrateSims(p); persistAllLocal(); renderEdList(); populateSimFilter(); if (state.sims.length) loadIntoEditor(state.sims[0].id); dealHand(); }
+            else applyFullPayload(p);
+            toast('Backup JSON importado!');
           } catch { toast('Arquivo JSON inválido.', true); }
         };
         r.readAsText(file);
       }
 
-      // Cloud Sync (Supabase REST)
       function updateSyncMetaUI() {
         document.getElementById('sync-local-ts').textContent = state.meta.updatedAt ? new Date(state.meta.updatedAt).toLocaleString('pt-BR') : '—';
         document.getElementById('sync-last-ts').textContent = state.sync.lastSync ? new Date(state.sync.lastSync).toLocaleString('pt-BR') : 'Nunca';
@@ -1409,12 +1858,9 @@
         state.sync.key = document.getElementById('sync-key').value.trim();
         state.sync.url = document.getElementById('sync-url').value.trim().replace(/\/$/, '');
         state.sync.anon = document.getElementById('sync-anon').value.trim();
-        saveSyncCfg();
+        try { localStorage.setItem(SYNC_KEY, JSON.stringify(state.sync)); } catch {}
         updateSyncMetaUI();
-        if (!state.sync.key || !state.sync.url || !state.sync.anon) {
-          toast('Preencha Sync Key, Supabase URL e Anon Key para usar a nuvem (ou use Backup JSON abaixo).', true);
-          return false;
-        }
+        if (!state.sync.key || !state.sync.url || !state.sync.anon) { toast('Preencha Sync Key, URL e Anon Key.', true); return false; }
         return true;
       }
 
@@ -1424,17 +1870,12 @@
           const payload = getFullPayload();
           const res = await fetch(`${state.sync.url}/rest/v1/pokerlab_sync`, {
             method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'apikey': state.sync.anon,
-              'Authorization': `Bearer ${state.sync.anon}`,
-              'Prefer': 'resolution=merge-duplicates,return=minimal'
-            },
+            headers: { 'Content-Type': 'application/json', 'apikey': state.sync.anon, 'Authorization': `Bearer ${state.sync.anon}`, 'Prefer': 'resolution=merge-duplicates,return=minimal' },
             body: JSON.stringify({ sync_key: state.sync.key, payload, updated_at: payload.updatedAt })
           });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          state.sync.lastSync = new Date().toISOString(); saveSyncCfg(); updateSyncMetaUI();
-          toast('Dados enviados para a nuvem!');
+          state.sync.lastSync = new Date().toISOString(); localStorage.setItem(SYNC_KEY, JSON.stringify(state.sync)); updateSyncMetaUI();
+          toast('Enviado para a nuvem!');
         } catch (err) { toast(`Erro ao enviar: ${err.message}`, true); }
       }
 
@@ -1446,10 +1887,10 @@
           });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const rows = await res.json();
-          if (!rows.length) { toast('Nenhum dado encontrado para essa Sync Key.', true); return null; }
+          if (!rows.length) { toast('Nenhum dado para essa Sync Key.', true); return null; }
           applyFullPayload(rows[0].payload);
-          state.sync.lastSync = new Date().toISOString(); saveSyncCfg(); updateSyncMetaUI();
-          toast('Dados baixados da nuvem!');
+          state.sync.lastSync = new Date().toISOString(); localStorage.setItem(SYNC_KEY, JSON.stringify(state.sync)); updateSyncMetaUI();
+          toast('Baixado da nuvem!');
           return rows[0];
         } catch (err) { toast(`Erro ao baixar: ${err.message}`, true); return null; }
       }
@@ -1465,32 +1906,42 @@
           if (!rows.length) return cloudPush();
           const remoteTime = new Date(rows[0].updated_at || 0).getTime();
           const localTime = new Date(state.meta.updatedAt || 0).getTime();
-          if (remoteTime > localTime) {
-            applyFullPayload(rows[0].payload);
-            state.sync.lastSync = new Date().toISOString(); saveSyncCfg(); updateSyncMetaUI();
-            toast('Sincronizado (nuvem mais recente aplicada).');
-          } else {
-            await cloudPush();
-          }
+          if (remoteTime > localTime) { applyFullPayload(rows[0].payload); state.sync.lastSync = new Date().toISOString(); localStorage.setItem(SYNC_KEY, JSON.stringify(state.sync)); updateSyncMetaUI(); toast('Sincronizado (nuvem aplicada).'); }
+          else await cloudPush();
         } catch (err) { toast(`Erro no sync: ${err.message}`, true); }
       }
 
-      // Event Listeners
+      // Events
       document.addEventListener('mouseup', () => { state.isPainting = false; });
+      document.addEventListener('touchend', () => { state.isPainting = false; });
+      document.addEventListener('paste', e => {
+        if (state.activeTab !== 'editor') return;
+        const item = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/'));
+        if (item) loadImageToOCR(item.getAsFile());
+      });
+
       document.querySelectorAll('.nav-tab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
-      document.getElementById('tr-filter-street').addEventListener('change', () => { populateSimFilter(); dealHand(); });
+      ['tr-filter-street', 'tr-hand-cat'].forEach(id => document.getElementById(id).addEventListener('change', () => { populateSimFilter(); dealHand(); }));
       document.getElementById('tr-filter-sim').addEventListener('change', dealHand);
+      document.getElementById('tr-queue-size').addEventListener('change', updateDrillProgressUI);
       document.getElementById('btn-next-hand-top').addEventListener('click', dealHand);
+      document.getElementById('btn-reset-queue').addEventListener('click', () => resetDrillQueue(false));
+      document.getElementById('btn-error-drill').addEventListener('click', () => {
+        if (!state.errorQueue.length) return toast('Fila de erros vazia!', true);
+        resetDrillQueue(!state.drill.errorMode);
+      });
+      document.getElementById('btn-rng-roll').addEventListener('click', rollRandomizer);
+      document.getElementById('btn-ed-eraser').addEventListener('click', () => { state.eraserMode = !state.eraserMode; updateEraserBtn(); renderEdBrushes(); });
 
       document.getElementById('btn-save-leak').addEventListener('click', () => {
         if (!state.currentSim || !state.currentHand) return;
         state.leaks.unshift({ tag: document.getElementById('popup-leak-tag').value, hand: state.currentHand, sim: state.currentSim.title, ts: Date.now() });
-        if (state.leaks.length > 100) state.leaks = state.leaks.slice(0, 100);
-        saveLeaks(); document.getElementById('leak-saved-badge').classList.remove('hidden'); toast('Leak registrado.');
+        if (state.leaks.length > 100) state.leaks.length = 100;
+        persistAllLocal(); document.getElementById('leak-saved-badge').classList.remove('hidden'); toast('Leak registrado.');
       });
 
       document.getElementById('btn-expand-matrix').addEventListener('click', () => {
-        if (!state.currentSim || !state.answered) return toast('Responda primeiro para expandir.', true);
+        if (!state.currentSim || !state.answered) return toast('Responda primeiro.', true);
         document.getElementById('modal-matrix-title').textContent = state.currentSim.title;
         document.getElementById('modal-matrix-hand').textContent = state.currentHand;
         document.getElementById('modal-matrix-legend').innerHTML = state.currentSim.actions.map(a => `<span class="flex items-center gap-1.5 text-slate-300"><span class="w-2.5 h-2.5 rounded-sm" style="background:${a.color}"></span>${a.label}</span>`).join('');
@@ -1499,9 +1950,15 @@
       });
       document.getElementById('btn-close-matrix-modal').addEventListener('click', () => { document.getElementById('matrix-modal').classList.add('hidden'); document.getElementById('matrix-modal').classList.remove('flex'); });
 
+      document.getElementById('btn-close-report').addEventListener('click', () => { document.getElementById('report-modal').classList.add('hidden'); document.getElementById('report-modal').classList.remove('flex'); });
+      document.getElementById('btn-rep-export').addEventListener('click', () => exportBackupJSON({ errors: state.errorQueue, worst: state.drill.worst, batches: state.batches.slice(0, 5) }, 'pokerlab_revisao_erros.json'));
+      document.getElementById('btn-rep-drill-errors').addEventListener('click', () => { document.getElementById('report-modal').classList.add('hidden'); document.getElementById('report-modal').classList.remove('flex'); resetDrillQueue(true); });
+      document.getElementById('btn-rep-next-batch').addEventListener('click', () => { document.getElementById('report-modal').classList.add('hidden'); document.getElementById('report-modal').classList.remove('flex'); resetDrillQueue(false); });
+
       document.addEventListener('keydown', e => {
         if (state.activeTab !== 'table' || ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
-        if (!state.answered && ['1', '2', '3', '4'].includes(e.key)) { const act = state.currentSim?.actions[Number(e.key) - 1]; if (act) submitAnswer(act.id); }
+        if (e.key.toLowerCase() === 'r') { e.preventDefault(); rollRandomizer(); return; }
+        if (!state.answered && ['1', '2', '3', '4', '5', '6'].includes(e.key)) { const act = state.currentSim?.actions[Number(e.key) - 1]; if (act) submitAnswer(act.id); }
         else if (e.key === ' ') { e.preventDefault(); dealHand(); }
       });
 
@@ -1510,12 +1967,38 @@
       document.getElementById('btn-ed-new').addEventListener('click', newInEditor);
       document.getElementById('btn-toggle-board-picker').addEventListener('click', () => document.getElementById('board-picker-panel').classList.toggle('hidden'));
       document.getElementById('btn-clear-board').addEventListener('click', () => { document.getElementById('ed-board').value = ''; });
-      document.getElementById('btn-ed-add-action').addEventListener('click', () => {
-        if (state.edActions.length >= 4) return toast('Máximo de 4 ações.', true);
-        const id = `act_${Date.now()}`;
-        state.edActions.push({ id, label: 'Nova Ação', color: ACTION_COLORS[state.edActions.length % ACTION_COLORS.length].hex });
-        if (!state.edBrush) state.edBrush = id; renderEdActions(); renderEdBrushes();
+      document.getElementById('btn-ed-add-size').addEventListener('click', () => {
+        if (state.edActions.length >= 6) return toast('Máximo de 6 ações.', true);
+        const label = document.getElementById('ed-size-preset').value;
+        const colorMap = { '20% Bet': '#06b6d4', '33% C-Bet': '#22c55e', '50% Bet': '#3b82f6', '75% Bet': '#ef4444', '125% Overbet': '#7c3aed', 'Donk Bet': '#7c4a2d', 'Probe Bet': '#ec4899', 'Check / Trap': '#334155' };
+        const id = `sz_${Date.now()}`;
+        state.edActions.push({ id, label, color: colorMap[label] || '#22c55e' });
+        state.edBrush = id; renderEdActions(); renderEdBrushes();
       });
+      document.getElementById('btn-ed-add-action').addEventListener('click', () => {
+        if (state.edActions.length >= 6) return toast('Máximo de 6 ações.', true);
+        const pal = getAllColors()[state.edActions.length % getAllColors().length];
+        const id = `act_${Date.now()}`;
+        state.edActions.push({ id, label: 'Nova Ação', color: pal.hex });
+        state.edBrush = id; renderEdActions(); renderEdBrushes();
+      });
+      document.getElementById('btn-ed-add-custom-color').addEventListener('click', () => {
+        const name = document.getElementById('ed-custom-color-name').value.trim();
+        const hex = document.getElementById('ed-custom-color-hex').value;
+        if (!name) return toast('Informe o nome da cor.', true);
+        const key = `custom_${Date.now()}`;
+        state.customColors.push({ key, name, hex, aliases: [name.toLowerCase().replace(/[^a-z0-9]/g, '')] });
+        if (state.edActions.length < 6) {
+          state.edActions.push({ id: key, label: name, color: hex });
+          state.edBrush = key;
+        }
+        document.getElementById('ed-custom-color-name').value = '';
+        persistAllLocal();
+        renderEdActions(); renderEdBrushes(); renderEdMatrix(); toast('Cor adicionada!');
+      });
+
+      document.getElementById('ocr-file-input').addEventListener('change', e => { if (e.target.files[0]) loadImageToOCR(e.target.files[0]); e.target.value = ''; });
+      document.getElementById('btn-ocr-scan').addEventListener('click', scanOCRGrid);
       document.getElementById('btn-upi-preview').addEventListener('click', () => runUPIPreview(false));
       document.getElementById('btn-upi-apply').addEventListener('click', () => runUPIPreview(true));
       document.getElementById('btn-ed-clear-matrix').addEventListener('click', () => { state.edMatrix = {}; renderEdMatrix(); });
@@ -1528,18 +2011,23 @@
         document.querySelectorAll('.ed-bet-inp').forEach(inp => { const v = parseFloat(inp.value) || 0; if (v > 0) bets[inp.dataset.pos] = v; });
         const obj = {
           id: state.edId || `sim-${Date.now()}`, title,
-          format: document.getElementById('ed-format').value,
-          field: document.getElementById('ed-field').value,
-          street: document.getElementById('ed-street').value,
-          potOdds: document.getElementById('ed-pot-odds').value.trim(), heroPos: document.getElementById('ed-hero-pos').value,
-          villainPos: document.getElementById('ed-villain-pos').value, stack: parseFloat(document.getElementById('ed-stack').value) || 25,
-          pot: parseFloat(document.getElementById('ed-pot').value) || 3.5, board: document.getElementById('ed-board').value.trim(),
-          notes: document.getElementById('ed-notes').value.trim(), folded, bets,
-          actions: JSON.parse(JSON.stringify(state.edActions)), matrix: JSON.parse(JSON.stringify(state.edMatrix))
+          format: document.getElementById('ed-format').value, field: document.getElementById('ed-field').value,
+          street: document.getElementById('ed-street').value, potOdds: document.getElementById('ed-pot-odds').value.trim(),
+          heroPos: document.getElementById('ed-hero-pos').value, villainPos: document.getElementById('ed-villain-pos').value,
+          stack: parseFloat(document.getElementById('ed-stack').value) || 25, pot: parseFloat(document.getElementById('ed-pot').value) || 3.5,
+          board: document.getElementById('ed-board').value.trim(), notes: document.getElementById('ed-notes').value.trim(),
+          icm: {
+            stage: document.getElementById('ed-icm-stage').value.trim() || 'Padrão',
+            bf: parseFloat(document.getElementById('ed-icm-bf').value) || 1.15,
+            jumpPct: parseFloat(document.getElementById('ed-icm-jump').value) || 0,
+            taxPct: parseFloat(document.getElementById('ed-icm-tax').value) || 0,
+            cover: document.getElementById('ed-icm-cover').value
+          },
+          folded, bets, actions: JSON.parse(JSON.stringify(state.edActions)), matrix: JSON.parse(JSON.stringify(state.edMatrix))
         };
         if (state.edId) { const i = state.sims.findIndex(x => x.id === state.edId); if (i !== -1) state.sims[i] = obj; }
         else { state.sims.push(obj); state.edId = obj.id; }
-        saveSims(); renderEdList(); populateSimFilter();
+        persistAllLocal(); renderEdList(); populateSimFilter();
         document.getElementById('btn-ed-duplicate').classList.remove('hidden'); document.getElementById('btn-ed-delete').classList.remove('hidden');
         document.getElementById('ed-heading').textContent = `Editando: ${obj.title}`; toast('Simulação salva!');
       });
@@ -1547,20 +2035,20 @@
       document.getElementById('btn-ed-duplicate').addEventListener('click', () => {
         const orig = state.sims.find(x => x.id === state.edId); if (!orig) return;
         const copy = { ...JSON.parse(JSON.stringify(orig)), id: `sim-${Date.now()}`, title: `${orig.title} (Cópia)` };
-        state.sims.push(copy); saveSims(); loadIntoEditor(copy.id); populateSimFilter(); toast('Duplicada!');
+        state.sims.push(copy); persistAllLocal(); loadIntoEditor(copy.id); populateSimFilter(); toast('Duplicada!');
       });
 
       document.getElementById('btn-ed-delete').addEventListener('click', () => {
         if (!state.edId) return;
         confirmDialog('Excluir simulação?', 'Esta simulação será removida.', () => {
-          state.sims = state.sims.filter(x => x.id !== state.edId); saveSims(); populateSimFilter();
+          state.sims = state.sims.filter(x => x.id !== state.edId); persistAllLocal(); populateSimFilter();
           if (state.sims.length) loadIntoEditor(state.sims[0].id); else newInEditor(); toast('Excluída.');
         });
       });
 
-      document.getElementById('btn-export-json').addEventListener('click', exportBackupJSON);
+      document.getElementById('btn-export-json').addEventListener('click', () => exportBackupJSON());
       document.getElementById('input-import-json').addEventListener('change', e => { handleImportJSON(e.target.files[0]); e.target.value = ''; });
-      document.getElementById('btn-cloud-export-json').addEventListener('click', exportBackupJSON);
+      document.getElementById('btn-cloud-export-json').addEventListener('click', () => exportBackupJSON());
       document.getElementById('input-cloud-import-json').addEventListener('change', e => { handleImportJSON(e.target.files[0]); e.target.value = ''; });
 
       document.getElementById('btn-sync-auto').addEventListener('click', cloudAutoSync);
@@ -1575,11 +2063,12 @@
       });
 
       ['mtt-format', 'mtt-input-itm', 'mtt-input-ft', 'mtt-input-roi'].forEach(id => document.getElementById(id).addEventListener('input', renderMTTComparison));
-      document.getElementById('btn-clear-leaks').addEventListener('click', () => { state.leaks = []; saveLeaks(); renderHUD(); toast('Leaks limpos.'); });
+      document.getElementById('btn-clear-leaks').addEventListener('click', () => { state.leaks = []; persistAllLocal(); renderHUD(); toast('Leaks limpos.'); });
       document.getElementById('btn-hud-reset').addEventListener('click', () => {
-        confirmDialog('Zerar estatísticas?', 'Todos os contadores serão apagados.', () => {
+        confirmDialog('Zerar estatísticas?', 'Todos os contadores e lotes serão apagados.', () => {
           state.stats = { total: 0, correct: 0, streak: 0, bestStreak: 0, byStreet: {}, bySim: {} };
-          saveStats(); updateMiniTopHUD(); renderHUD(); toast('Estatísticas zeradas.');
+          state.batches = []; state.errorQueue = [];
+          persistAllLocal(); updateMiniTopHUD(); renderHUD(); toast('Estatísticas zeradas.');
         });
       });
 
@@ -1589,6 +2078,7 @@
       document.getElementById('sync-url').value = state.sync.url || '';
       document.getElementById('sync-anon').value = state.sync.anon || '';
       buildBoardPicker();
+      renderRandomizer();
       updateMiniTopHUD();
       updateSyncMetaUI();
       populateSimFilter();
