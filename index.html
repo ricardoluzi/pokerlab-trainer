@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#090b0f">
-  <title>PokerLab Range Trainer v6.2 — Streets Isoladas, 8-Max, ICM, Mix & GTO Wizard OCR</title>
+  <title>PokerLab Range Trainer v6.2 — Streets Isoladas, 8-Max, ICM, Mix, Combos & GTO Wizard OCR</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -102,6 +102,8 @@
     .matrix-grid-lg .matrix-cell { font-size: 0.68rem; border-radius: 4px; }
     .matrix-cell:hover { border-color: #fff; z-index: 15; }
     .matrix-cell-highlight { border: 2px solid #facc15 !important; box-shadow: 0 0 10px rgba(250, 204, 21, 0.95); z-index: 25; transform: scale(1.12); }
+    .matrix-cell-selected { border: 2px solid #38bdf8 !important; box-shadow: 0 0 8px rgba(56, 189, 248, 0.85); z-index: 20; }
+    .matrix-cell-locked::after { content: '🔒'; position: absolute; top: 0; right: 1px; font-size: 7px; z-index: 4; opacity: 0.9; }
     .matrix-cell-lowconf { outline: 2px dashed #f59e0b; outline-offset: -1px; }
     .cell-bg-layer { position: absolute; inset: 0; display: flex; flex-direction: row; z-index: 1; }
     .cell-label { position: relative; z-index: 2; font-weight: 700; color: #f8fafc; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95); line-height: 1; }
@@ -125,9 +127,9 @@
         <div class="leading-tight">
           <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white">
             PokerLab <span class="text-orange-400">Range Trainer</span>
-            <span class="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 ml-1">v6.2 Streets</span>
+            <span class="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 ml-1">v6.2 Blindado</span>
           </h1>
-          <p class="text-[10px] text-slate-400 font-mono">8-Max • Streets Isoladas • Multi-Mix • GTO Wizard OCR • Vida+Poker</p>
+          <p class="text-[10px] text-slate-400 font-mono">8-Max • Close Hands • 4/6/12 Combos • OCR OKLab • Vida+Poker</p>
         </div>
       </div>
 
@@ -160,7 +162,7 @@
         <div class="flex flex-wrap items-center gap-2">
           <div class="flex items-center gap-1">
             <span class="text-[10px] text-slate-400 font-bold uppercase">Spot:</span>
-            <select id="tr-filter-sim" class="bg-hnBg border border-hnBorder text-slate-200 text-xs rounded-md px-2 py-1.5 min-w-[180px]"><option value="all">Todas (Rotação)</option></select>
+            <select id="tr-filter-sim" class="bg-hnBg border border-hnBorder text-slate-200 text-xs rounded-md px-2 py-1.5 min-w-[170px]"><option value="all">Todas (Rotação)</option></select>
           </div>
           <div class="flex items-center gap-1">
             <span class="text-[10px] text-slate-400 font-bold uppercase">Street:</span>
@@ -177,8 +179,33 @@
           <div class="flex items-center gap-1">
             <span class="text-[10px] text-slate-400 font-bold uppercase">Classe:</span>
             <select id="tr-hand-cat" class="bg-hnBg border border-hnBorder text-slate-200 text-xs rounded-md px-2 py-1.5">
-              <option value="all">Todas</option><option value="pairs">Pocket Pairs</option><option value="broadway">Broadway</option><option value="suited_conn">Suited Connectors</option><option value="trash_blockers">Trash / Blockers</option>
+              <option value="all">Todas</option>
+              <option value="close_hands">Close Hands (Borda + Margem)</option>
+              <option value="close_edge">Apenas Margem / Borda</option>
+              <option value="pairs">Pocket Pairs</option>
+              <option value="broadway">Broadway</option>
+              <option value="suited_conn">Suited Connectors</option>
+              <option value="trash_blockers">Trash / Blockers</option>
             </select>
+          </div>
+          <div id="close-hands-controls" class="flex flex-wrap items-center gap-1.5 bg-hnBg border border-cyan-500/35 rounded-md px-2 py-1 text-[10px] font-mono">
+            <span class="text-cyan-300 font-bold uppercase">Margem Col:</span>
+            <select id="tr-col-margin" class="bg-hnPanel border border-hnBorder rounded px-1.5 py-0.5 text-white">
+              <option value="0">0 (Exato)</option>
+              <option value="1" selected>+1 Coluna</option>
+              <option value="2">+2 Colunas</option>
+            </select>
+            <span class="text-slate-400">Corte:</span>
+            <select id="tr-col-anchor" class="bg-hnPanel border border-hnBorder rounded px-1.5 py-0.5 text-cyan-200">
+              <option value="auto" selected>Auto</option>
+              <option value="A">A</option><option value="K">K</option><option value="Q">Q</option><option value="J">J</option>
+              <option value="T">T</option><option value="9">9</option><option value="8">8</option><option value="7">7</option>
+              <option value="6">6</option><option value="5">5</option><option value="4">4</option><option value="3">3</option><option value="2">2</option>
+            </select>
+            <label class="flex items-center gap-1 text-slate-300 cursor-pointer" title="Ignora o filtro Close Hands quando treinar seus erros">
+              <input id="tr-ignore-filter-errors" type="checkbox" checked class="rounded accent-cyan-500">
+              <span>Erros livre</span>
+            </label>
           </div>
           <div class="flex items-center gap-1">
             <span class="text-[10px] text-slate-400 font-bold uppercase">Modo:</span>
@@ -212,6 +239,7 @@
           <span id="drill-mode-label" class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-bold text-[10px] uppercase">Lote Padrão</span>
           <span class="text-slate-300">Progresso: <strong id="drill-progress-txt" class="text-white">0 / 200</strong></span>
           <span class="text-slate-300">Acertos Lote: <strong id="drill-acc-txt" class="text-emerald-400">0%</strong></span>
+          <span class="text-slate-400">Pool: <strong id="drill-pool-txt" class="text-cyan-300">0 mãos</strong></span>
           <span class="text-slate-400">Auto-limpar erros: <strong id="drill-mastery-txt" class="text-sky-300">2 acertos</strong></span>
         </div>
         <div class="flex items-center gap-3">
@@ -274,6 +302,7 @@
               <div class="flex items-center gap-2 text-xs font-mono">
                 <span class="text-slate-400">Mão:</span>
                 <strong id="tbl-hand-text" class="text-white bg-hnBg border border-hnBorder px-2 py-0.5 rounded">--</strong>
+                <span id="tbl-combo-key" class="text-[11px] text-cyan-300 bg-cyan-500/10 border border-cyan-500/30 px-1.5 py-0.5 rounded">--</span>
                 <span id="tbl-hand-kind" class="text-slate-400"></span>
               </div>
               <div id="tbl-action-bar" class="flex flex-wrap items-center gap-2"></div>
@@ -379,8 +408,8 @@
         <div class="lg:col-span-8 xl:col-span-9 bg-hnPanel border border-hnBorder rounded-xl p-4 sm:p-5 space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-hnBorder">
             <div>
-              <h2 id="ed-heading" class="text-base font-extrabold text-white">Editor de Simulação (8-Max + ICM + Mix)</h2>
-              <p class="text-[11px] text-slate-400">Streets isoladas (Preflop vs. Pós-Flop), paletas editáveis, Multi-Mix e GTO Wizard OCR em OKLab.</p>
+              <h2 id="ed-heading" class="text-base font-extrabold text-white">Editor de Simulação (8-Max + ICM + Mix + Combos)</h2>
+              <p class="text-[11px] text-slate-400">Streets isoladas, paletas editáveis, Multi-Mix, Inspector de 4/6/12 combos e GTO Wizard OCR em OKLab.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <button id="btn-ed-duplicate" type="button" class="hidden px-3 py-1.5 rounded-md bg-hnPanelAlt hover:bg-slate-700 border border-hnBorder text-slate-200 text-xs font-semibold">Duplicar</button>
@@ -532,7 +561,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 class="text-xs font-bold uppercase tracking-wider text-sky-300">📷 GTO Wizard OCR (OKLab + Multi-Mix + Calibração)</h3>
-                <p class="text-[11px] text-slate-400">Cole com <kbd class="px-1 bg-hnPanel border border-hnBorder rounded">Ctrl+V</kbd>, ajuste as bordas 13×13, calibre cores com conta-gotas se precisar e leia a grade (restrita às ações da street).</p>
+                <p class="text-[11px] text-slate-400">Cole com <kbd class="px-1 bg-hnPanel border border-hnBorder rounded">Ctrl+V</kbd>, ajuste as bordas 13×13, calibre cores com conta-gotas se precisar e leia a grade.</p>
               </div>
               <div class="flex flex-wrap items-center gap-1.5">
                 <label class="px-3 py-1.5 rounded-md bg-sky-600/20 hover:bg-sky-600/30 border border-sky-500/40 text-sky-200 text-xs font-bold cursor-pointer">
@@ -602,7 +631,7 @@
             <div id="upi-preview-box" class="hidden rounded-lg border border-hnBorder bg-hnPanel p-3 text-xs space-y-1"></div>
           </div>
 
-          <!-- 13x13 Painter + Multi-Mix Studio -->
+          <!-- 13x13 Painter + Multi-Mix Studio + Combo Inspector -->
           <div class="space-y-3">
             <div class="p-3.5 rounded-lg bg-hnBg border border-hnBorder space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
@@ -634,7 +663,33 @@
                 <div id="mix-sliders-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
               </div>
             </div>
-            <div class="overflow-x-auto pb-1"><div id="ed-matrix-grid" class="matrix-grid matrix-grid-lg min-w-[480px] max-w-[640px] mx-auto"></div></div>
+
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-3 items-start">
+              <div class="xl:col-span-7 overflow-x-auto pb-1">
+                <div id="ed-matrix-grid" class="matrix-grid matrix-grid-lg min-w-[460px]"></div>
+              </div>
+
+              <!-- Combo-Level Inspector (4 suited / 12 offsuit / 6 pairs) -->
+              <div class="xl:col-span-5 bg-hnBg border border-cyan-500/35 rounded-xl p-3 space-y-2.5">
+                <div class="flex items-center justify-between gap-2 pb-2 border-b border-hnBorder">
+                  <div>
+                    <h3 class="text-xs font-extrabold text-cyan-300">🃏 Inspector de Combos (<span id="combo-inspector-hand">AKs</span>)</h3>
+                    <p id="combo-inspector-sub" class="text-[10px] font-mono text-slate-400">4 combos suited • Pós-flop por naipe</p>
+                  </div>
+                  <button id="btn-combo-lock" type="button" class="px-2 py-1 rounded bg-hnPanel border border-hnBorder text-[10px] font-mono font-bold text-amber-300">🔓 Livre</button>
+                </div>
+
+                <div class="flex flex-wrap gap-1.5 text-[10px] font-mono">
+                  <button id="btn-combo-copy-cell" type="button" class="px-2 py-1 rounded bg-hnPanel border border-hnBorder text-slate-200 hover:border-cyan-400">Copiar Célula</button>
+                  <button id="btn-combo-clear" type="button" class="px-2 py-1 rounded bg-rose-500/10 border border-rose-500/30 text-rose-300">Limpar Combos</button>
+                  <button id="btn-combo-suit-spades" type="button" class="px-2 py-1 rounded bg-hnPanel border border-hnBorder text-slate-200">♠ Pincel</button>
+                  <button id="btn-combo-suit-hearts" type="button" class="px-2 py-1 rounded bg-hnPanel border border-hnBorder text-rose-300">♥ Pincel</button>
+                  <button id="btn-combo-board-match" type="button" class="px-2 py-1 rounded bg-emerald-600/20 border border-emerald-500/40 text-emerald-300">Bordo Match</button>
+                </div>
+
+                <div id="combo-inspector-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-[340px] overflow-y-auto pr-1"></div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -653,7 +708,7 @@
       <div class="bg-hnPanel border border-rose-500/35 rounded-2xl p-4 sm:p-5 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-hnBorder">
           <div>
-            <h3 class="text-sm font-extrabold text-rose-300">🛠️ Editor Completo da Fila de Erros & Maestria (Escopo por Street)</h3>
+            <h3 class="text-sm font-extrabold text-rose-300">🛠️ Editor Completo da Fila de Erros & Maestria (Escopo por Street + Combo)</h3>
             <p class="text-xs text-slate-400">Edite esperada/streak, marque resolvida, zere streak ou configure auto-limpeza.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
@@ -673,7 +728,7 @@
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs">
-            <thead><tr class="border-b border-hnBorder text-slate-400 uppercase text-[10px]"><th class="py-2 pr-2">Spot</th><th class="py-2 px-2">Street</th><th class="py-2 px-2">Mão</th><th class="py-2 px-2">Sua Ação</th><th class="py-2 px-2">Esperada</th><th class="py-2 px-2 text-center">Streak</th><th class="py-2 pl-2 text-right">Ações</th></tr></thead>
+            <thead><tr class="border-b border-hnBorder text-slate-400 uppercase text-[10px]"><th class="py-2 pr-2">Spot</th><th class="py-2 px-2">Street</th><th class="py-2 px-2">Mão / Combo</th><th class="py-2 px-2">Sua Ação</th><th class="py-2 px-2">Esperada</th><th class="py-2 px-2 text-center">Streak</th><th class="py-2 pl-2 text-right">Ações</th></tr></thead>
             <tbody id="hud-error-queue-tbody" class="divide-y divide-hnBorder/60"></tbody>
           </table>
         </div>
@@ -741,7 +796,7 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         <div class="lg:col-span-7 bg-hnPanel border border-hnBorder rounded-2xl p-4 sm:p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-hnBorder">
-            <div><h2 class="text-base font-extrabold text-white">☁️ Sincronização em Nuvem (Supabase REST)</h2><p class="text-xs text-slate-400">Preserva streets isoladas, paletas, mix, fila de erros, check-in Vida+Poker e ICM.</p></div>
+            <div><h2 class="text-base font-extrabold text-white">☁️ Sincronização em Nuvem (Supabase REST)</h2><p class="text-xs text-slate-400">Chave canônica blindada + merge seguro (nuvem vazia nunca apaga simulações locais).</p></div>
             <span id="sync-status-badge" class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-slate-700/60 text-slate-300 border border-slate-600">Offline / Local</span>
           </div>
           <div class="grid grid-cols-1 gap-3">
@@ -750,9 +805,9 @@
             <div><label class="text-[11px] font-bold uppercase text-slate-300 block mb-1">Supabase Anon Public Key</label><input id="sync-anon" type="password" placeholder="eyJ..." class="w-full bg-hnBg border border-hnBorder rounded-lg px-3 py-2 text-xs font-mono text-white"></div>
           </div>
           <div class="flex flex-wrap gap-2 pt-1">
-            <button id="btn-sync-auto" type="button" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow">🔄 Sincronizar agora</button>
+            <button id="btn-sync-auto" type="button" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow">🔄 Sincronizar (Merge)</button>
             <button id="btn-sync-push" type="button" class="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold shadow">⬆ Enviar para nuvem</button>
-            <button id="btn-sync-pull" type="button" class="px-4 py-2 rounded-lg bg-hnPanelAlt hover:bg-slate-700 border border-hnBorder text-slate-200 text-xs font-bold">⬇ Baixar da nuvem</button>
+            <button id="btn-sync-pull" type="button" class="px-4 py-2 rounded-lg bg-hnPanelAlt hover:bg-slate-700 border border-hnBorder text-slate-200 text-xs font-bold">⬇ Baixar / Merge</button>
           </div>
           <div class="text-[11px] font-mono text-slate-400 bg-hnBg border border-hnBorder rounded-lg p-3 flex flex-wrap items-center justify-between gap-2">
             <span>Local: <strong id="sync-local-ts" class="text-slate-200">—</strong></span>
@@ -761,11 +816,12 @@
         </div>
         <div class="lg:col-span-5 space-y-4">
           <div class="bg-hnPanel border border-hnBorder rounded-2xl p-4 sm:p-5 space-y-3">
-            <h3 class="text-sm font-extrabold text-white">💾 Backup Local (.json)</h3>
+            <h3 class="text-sm font-extrabold text-white">💾 Backup Local (.json) & Snapshot</h3>
             <div class="flex flex-wrap gap-2">
               <button id="btn-cloud-export-json" type="button" class="flex-1 px-3 py-2 rounded-lg bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 text-xs font-bold">⬇ Exportar JSON</button>
-              <label class="flex-1 px-3 py-2 rounded-lg bg-hnPanelAlt border border-hnBorder text-slate-200 text-xs font-bold text-center cursor-pointer">⬆ Importar JSON <input id="input-cloud-import-json" type="file" accept=".json" class="hidden"></label>
+              <label class="flex-1 px-3 py-2 rounded-lg bg-hnPanelAlt border border-hnBorder text-slate-200 text-xs font-bold text-center cursor-pointer">⬆ Importar / Merge <input id="input-cloud-import-json" type="file" accept=".json" class="hidden"></label>
             </div>
+            <button id="btn-restore-boot-backup" type="button" class="w-full px-3 py-2 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-bold">🛡 Restaurar Snapshot Pré-Migração</button>
           </div>
           <div class="bg-hnPanel border border-hnBorder rounded-2xl p-4 sm:p-5 space-y-3">
             <div class="flex items-center justify-between"><h3 class="text-xs font-bold uppercase text-sky-300">SQL Supabase</h3><button id="btn-copy-sql" type="button" class="px-2.5 py-1 rounded bg-sky-600/20 border border-sky-500/40 text-sky-300 text-[11px] font-bold">Copiar SQL</button></div>
@@ -835,9 +891,17 @@
 
   <script>
     (function () {
-      const SIMS_KEY = 'pokerlab_v6_sims', PALETTES_KEY = 'pokerlab_v6_palettes', STATS_KEY = 'pokerlab_v6_stats';
-      const LEAKS_KEY = 'pokerlab_v6_leaks', ERRORS_KEY = 'pokerlab_v6_error_queue', BATCHES_KEY = 'pokerlab_v6_batches';
-      const LIFE_KEY = 'pokerlab_v6_life_checkins', SYNC_KEY = 'pokerlab_v6_sync', META_KEY = 'pokerlab_v6_meta';
+      // Single canonical storage key + automatic pre-migration snapshot
+      const CANONICAL_KEY = 'pokerlab_range_trainer_state_v1';
+      const BACKUP_KEY = 'pokerlab_backup_last_boot';
+      const SYNC_PREFS_KEY = 'pokerlab_v6_sync';
+      const LEGACY_SIMS_KEYS = ['pokerlab_v6_2_sims', 'pokerlab_v6_1_sims', 'pokerlab_v6_sims', 'pokerlab_v5_sims', 'pokerlab_v4_sims'];
+      const LEGACY_PAL_KEYS = ['pokerlab_v6_2_palettes', 'pokerlab_v6_palettes'];
+      const LEGACY_STATS_KEYS = ['pokerlab_v6_2_stats', 'pokerlab_v6_stats'];
+      const LEGACY_ERRORS_KEYS = ['pokerlab_v6_2_error_queue', 'pokerlab_v6_error_queue'];
+      const LEGACY_LEAKS_KEYS = ['pokerlab_v6_2_leaks', 'pokerlab_v6_leaks'];
+      const LEGACY_BATCHES_KEYS = ['pokerlab_v6_2_batches', 'pokerlab_v6_batches'];
+      const LEGACY_LIFE_KEYS = ['pokerlab_v6_2_life_checkins', 'pokerlab_v6_life_checkins'];
 
       const POS_8MAX = ['UTG', 'UTG1', 'LJ', 'HJ', 'CO', 'BU', 'SB', 'BB'];
       const SEAT_SLOTS = [
@@ -851,6 +915,7 @@
         { cls: 'bottom-[16%] right-[-10px] sm:right-[2%]', chipCls: 'bottom-[18%] right-[92px]', cardsCls: '-top-[34px] right-2' }
       ];
       const RANKS = ['A', 'K', 'Q', 'J', 'T', '9', '8', '7', '6', '5', '4', '3', '2'];
+      const SUITS = ['s', 'h', 'd', 'c'];
       const SUITS_META = { s: { symbol: '♠', cls: 'suit-s' }, h: { symbol: '♥', cls: 'suit-h' }, d: { symbol: '♦', cls: 'suit-d' }, c: { symbol: '♣', cls: 'suit-c' } };
       const MTT_BENCHMARKS = {
         vanilla_mid: { label: 'MTT Vanilla (50–500)', itm: [14, 22], ft: [3, 7], roi: [10, 25] },
@@ -859,9 +924,9 @@
         pko_large: { label: 'PKO (1k–5k+)', itm: [18, 28], ft: [0.5, 2.5], roi: [15, 45] }
       };
 
-      // Strict street group helper
       const getStreetGroup = (street) => street === 'Preflop' ? 'preflop' : 'postflop';
 
+      // Canonical Palettes (Preflop vs Postflop strictly isolated)
       function getDefaultPalettes(allInDark = true) {
         return {
           allInDark,
@@ -877,7 +942,7 @@
             { id: 'po_call',      label: 'Call',      short: 'C',   color: '#22c55e', sizeMeta: 'Flat' },
             { id: 'po_bet_low',   label: 'Bet Low',   short: 'BL',  color: '#f97316', sizeMeta: '25-33%' },
             { id: 'po_bet_med',   label: 'Bet Med',   short: 'BM',  color: '#ec4899', sizeMeta: '50%' },
-            { id: 'po_bet_larg',  label: 'Bet Larg',  short: 'BG',  color: '#7c4a2d', sizeMeta: '75-125%' },
+            { id: 'po_bet_larg',  label: 'Bet Larg',  short: 'BXL', color: '#7c4a2d', sizeMeta: '75-125%' },
             { id: 'po_raise_low', label: 'Raise Low', short: 'RL',  color: '#a855f7', sizeMeta: '2.2x' },
             { id: 'po_allin',     label: 'All-in',    short: 'AI',  color: allInDark ? '#6d28d9' : '#9333ea', sizeMeta: 'Jam' },
             { id: 'po_fold',      label: 'Fold',      short: 'F',   color: '#3b82f6', sizeMeta: 'Fold' }
@@ -885,7 +950,6 @@
         };
       }
 
-      // Normalize matrix weights to sum to 100
       function normalizeWeights(weights) {
         const entries = Object.entries(weights || {}).filter(([, v]) => Number(v) > 0);
         if (!entries.length) return {};
@@ -903,7 +967,6 @@
         return out;
       }
 
-      // Filter & re-normalize matrix to match allowed action IDs for the street
       function filterMatrixToAllowedActions(matrix, allowedIds, fallbackActionId = null) {
         const allowed = new Set(allowedIds);
         const next = {};
@@ -918,7 +981,6 @@
         return next;
       }
 
-      // Enforce street-isolated actions on any spot
       function enforceStreetActions(street, actions, palettes) {
         const grp = getStreetGroup(street);
         const paletteList = grp === 'preflop' ? palettes.preflop : palettes.postflop;
@@ -934,7 +996,6 @@
         }) : [];
 
         if (!list.length) list = JSON.parse(JSON.stringify(paletteList));
-        // Ensure canonical actions from the street palette are present if missing
         for (const pAct of paletteList) {
           if (!list.some(a => a.id === pAct.id) && list.length < 8) {
             list.push(JSON.parse(JSON.stringify(pAct)));
@@ -951,8 +1012,68 @@
 
       const getMatrixHand = (r, c) => r === c ? RANKS[r] + RANKS[c] : (r < c ? RANKS[r] + RANKS[c] + 's' : RANKS[c] + RANKS[r] + 'o');
 
-      function matchesCategory(hand, cat) {
+      function parseHandCoords(hand) {
+        const r1 = RANKS.indexOf(hand[0]);
+        const r2 = RANKS.indexOf(hand[1]);
+        if (hand.length === 2) return { r: r1, c: r1 };
+        if (hand[2] === 's') return { r: Math.min(r1, r2), c: Math.max(r1, r2) };
+        return { r: Math.max(r1, r2), c: Math.min(r1, r2) };
+      }
+
+      function isPlayableHand(weights, foldActionId = 'pf_fold') {
+        if (!weights) return false;
+        const entries = Object.entries(weights).filter(([, pct]) => Number(pct) > 0);
+        if (!entries.length) return false;
+        return entries.some(([actId, pct]) => actId !== foldActionId && actId !== 'po_fold' && Number(pct) > 0);
+      }
+
+      // Close Hands & column/rank margin pool builder
+      function buildCloseHandsPool(sim, opts = {}) {
+        const { colMargin = 1, edgeOnly = false, anchorColRank = 'auto' } = opts;
+        const matrix = sim.matrix || {};
+        const allHands = Object.keys(matrix).filter(h => Object.keys(getFreqs(sim, h)).length > 0);
+        const playableHands = new Set(allHands.filter(h => isPlayableHand(matrix[h])));
+
+        let maxPlayableCol = -1;
+        for (const h of playableHands) {
+          const { c } = parseHandCoords(h);
+          if (c > maxPlayableCol) maxPlayableCol = c;
+        }
+
+        const anchorIdx = (anchorColRank && anchorColRank !== 'auto') ? RANKS.indexOf(anchorColRank) : -1;
+        const allowedMaxCol = anchorIdx >= 0 ? anchorIdx : (maxPlayableCol >= 0 ? maxPlayableCol + colMargin : 12);
+
+        const pool = new Set();
+        for (const h of allHands) {
+          const { r, c } = parseHandCoords(h);
+          const isPlayable = playableHands.has(h);
+          let nearPlayable = false;
+          if (!isPlayable) {
+            for (const ph of playableHands) {
+              const p = parseHandCoords(ph);
+              if (Math.abs(c - p.c) <= Math.max(1, colMargin) && Math.abs(r - p.r) <= 1) {
+                nearPlayable = true;
+                break;
+              }
+            }
+          }
+          const withinColCutoff = c <= allowedMaxCol;
+          if (edgeOnly) {
+            if (!isPlayable && nearPlayable && withinColCutoff) pool.add(h);
+          } else {
+            if ((isPlayable || nearPlayable) && withinColCutoff) pool.add(h);
+          }
+        }
+        return Array.from(pool);
+      }
+
+      function matchesCategory(hand, cat, sim = null, closeOpts = null) {
         if (!cat || cat === 'all') return true;
+        if (cat === 'close_hands' || cat === 'close_edge') {
+          if (!sim) return true;
+          const pool = buildCloseHandsPool(sim, { ...closeOpts, edgeOnly: cat === 'close_edge' });
+          return pool.includes(hand);
+        }
         const isPair = hand.length === 2, isSuited = hand.endsWith('s'), r1 = hand[0], r2 = hand[1];
         const i1 = RANKS.indexOf(r1), i2 = RANKS.indexOf(r2);
         if (cat === 'pairs') return isPair;
@@ -960,6 +1081,33 @@
         if (cat === 'suited_conn') return isSuited && Math.abs(i1 - i2) <= 2;
         if (cat === 'trash_blockers') return !isPair && (r1 === 'A' || r1 === 'K') && i2 >= 7;
         return true;
+      }
+
+      // Combo generator: 4 suited, 12 offsuit, 6 pocket pairs
+      function getCombosForHand(hand) {
+        const r1 = hand[0], r2 = hand[1];
+        const type = hand.length === 2 ? 'pair' : hand[2];
+        if (type === 'pair') {
+          const out = [];
+          for (let i = 0; i < SUITS.length; i++) {
+            for (let j = i + 1; j < SUITS.length; j++) {
+              const s1 = SUITS[i], s2 = SUITS[j];
+              out.push({ key: `${r1}${s1}${r2}${s2}`, label: `${r1}${SUITS_META[s1].symbol} ${r2}${SUITS_META[s2].symbol}`, suits: [s1, s2] });
+            }
+          }
+          return out; // 6 combos
+        }
+        if (type === 's') {
+          return SUITS.map(s => ({ key: `${r1}${s}${r2}${s}`, label: `${r1}${SUITS_META[s].symbol} ${r2}${SUITS_META[s].symbol}`, suits: [s, s] })); // 4 combos
+        }
+        const out = [];
+        for (const s1 of SUITS) {
+          for (const s2 of SUITS) {
+            if (s1 === s2) continue;
+            out.push({ key: `${r1}${s1}${r2}${s2}`, label: `${r1}${SUITS_META[s1].symbol} ${r2}${SUITS_META[s2].symbol}`, suits: [s1, s2] });
+          }
+        }
+        return out; // 12 combos
       }
 
       function expandHandToken(tok) {
@@ -1004,6 +1152,7 @@
             icm: { stage: 'Bolha / Pré-FT', bf: 1.4, jumpPct: 22, taxPct: 8, cover: 'Bubble Risk' },
             notes: 'Pré-Flop isolado: Raise 2, 3-Bet, Call, All-in e Fold.',
             actions: JSON.parse(JSON.stringify(pf)),
+            comboMatrix: {}, lockedHands: [],
             matrix: {
               ...buildMatrix([
                 ['pf_raise2', 'KQs-K9s, QJs-Q9s, JTs-J9s, T9s, KQo-KJo', 100],
@@ -1019,8 +1168,9 @@
             format: 'ICM', field: 'Pequeno/Médio', street: 'Flop', heroPos: 'BU', villainPos: 'BB', stack: 22, pot: 7.5, potOdds: '—', board: 'As9d4c',
             folded: ['UTG', 'UTG1', 'LJ', 'HJ', 'CO', 'SB'], bets: { BB: 0.0 },
             icm: { stage: 'Final Table', bf: 1.3, jumpPct: 26, taxPct: 7, cover: 'Cover OK' },
-            notes: 'Pós-Flop isolado: Check, Call, Bet Low, Bet Med, Bet Larg, Raise Low, All-in e Fold.',
+            notes: 'Pós-Flop isolado: use o Inspector de Combos (4/6/12) para ajustar apostas por naipe.',
             actions: JSON.parse(JSON.stringify(po)),
+            comboMatrix: {}, lockedHands: [],
             matrix: {
               ...buildMatrix([
                 ['po_bet_low', 'AKs, AQs, KQs, QJs, AKo, AQo', 100],
@@ -1059,6 +1209,7 @@
       const rgbToHex = (r, g, b) => '#' + [r, g, b].map(x => Math.max(0, Math.min(255, Math.round(x))).toString(16).padStart(2, '0')).join('');
 
       let state = {
+        schemaVersion: 6.2,
         palettes: getDefaultPalettes(true),
         sims: [],
         stats: { total: 0, correct: 0, streak: 0, bestStreak: 0, byStreet: {}, bySim: {} },
@@ -1066,14 +1217,15 @@
         batches: [], lifeCheckins: [],
         meta: { updatedAt: new Date().toISOString() },
         sync: { key: '', url: '', anon: '', lastSync: null },
-        activeTab: 'table', currentSim: null, currentHand: null, answered: false,
+        activeTab: 'table', currentSim: null, currentHand: null, currentCombo: null, answered: false,
         drill: { played: 0, correct: 0, errors: 0, errorMode: false, worst: {} },
         rng: { last: 1, history: [1] }, timerId: null, timerLeft: 0,
-        edId: null, edActions: [], edMatrix: {}, edBrush: null, paintMode: 'single', isPainting: false, mixWeights: {},
+        edId: null, edActions: [], edMatrix: {}, edComboMatrix: {}, edLockedHands: new Set(), edSelectedHand: 'AKs',
+        edBrush: null, paintMode: 'single', isPainting: false, mixWeights: {},
         ocr: { img: null, eyedropActive: false, calibration: {}, scanResults: {}, lowConfSet: new Set() }
       };
 
-      const touchUpdatedAt = () => { state.meta.updatedAt = new Date().toISOString(); try { localStorage.setItem(META_KEY, JSON.stringify(state.meta)); } catch {} updateSyncMetaUI(); };
+      const touchUpdatedAt = () => { state.meta.updatedAt = new Date().toISOString(); updateSyncMetaUI(); };
 
       function migrateSims(sims, palettes) {
         if (!Array.isArray(sims)) return getDefaultSims(palettes);
@@ -1083,66 +1235,147 @@
           const allowedIds = actions.map(a => a.id);
           const fallbackId = allowedIds.includes('pf_fold') ? 'pf_fold' : (allowedIds.includes('po_fold') ? 'po_fold' : allowedIds[0]);
           const matrix = filterMatrixToAllowedActions(sim.matrix || {}, allowedIds, null);
-          // Keep fallback only if had prior weights
           for (const [h, w] of Object.entries(sim.matrix || {})) {
             if (!matrix[h] && Object.keys(w || {}).length && fallbackId) matrix[h] = { [fallbackId]: 100 };
           }
+          const comboMatrix = {};
+          for (const [ck, cw] of Object.entries(sim.comboMatrix || {})) {
+            const filtered = filterMatrixToAllowedActions({ [ck]: cw }, allowedIds, null)[ck];
+            if (filtered) comboMatrix[ck] = filtered;
+          }
+          const lockedHands = Array.isArray(sim.lockedHands) ? sim.lockedHands : [];
           const icm = { stage: sim.icm?.stage || (sim.format === 'ICM' ? 'Bolha / FT' : 'Padrão'), bf: Number(sim.icm?.bf ?? 1.15), jumpPct: Number(sim.icm?.jumpPct ?? 15), taxPct: Number(sim.icm?.taxPct ?? 5), cover: sim.icm?.cover || 'Cover OK' };
-          return { ...sim, street, actions, matrix, icm };
+          return { ...sim, street, actions, matrix, comboMatrix, lockedHands, icm };
         });
       }
 
-      function loadAll() {
-        try {
-          const pal = JSON.parse(localStorage.getItem(PALETTES_KEY) || 'null');
-          if (pal && Array.isArray(pal.preflop) && Array.isArray(pal.postflop)) {
-            const def = getDefaultPalettes(pal.allInDark !== false);
-            state.palettes = { allInDark: pal.allInDark !== false, preflop: pal.preflop.length ? pal.preflop : def.preflop, postflop: pal.postflop.length ? pal.postflop : def.postflop };
+      function mergeSimsById(baseList, incomingList, palettes) {
+        const map = new Map();
+        for (const s of migrateSims(baseList || [], palettes)) map.set(s.id, s);
+        for (const s of migrateSims(incomingList || [], palettes)) {
+          if (!map.has(s.id)) map.set(s.id, s);
+          else {
+            const prev = map.get(s.id);
+            const prevCount = Object.keys(prev.matrix || {}).length;
+            const nextCount = Object.keys(s.matrix || {}).length;
+            map.set(s.id, nextCount >= prevCount ? { ...prev, ...s, comboMatrix: { ...(prev.comboMatrix || {}), ...(s.comboMatrix || {}) } } : { ...s, ...prev, comboMatrix: { ...(s.comboMatrix || {}), ...(prev.comboMatrix || {}) } });
           }
-        } catch {}
-        try { const s = JSON.parse(localStorage.getItem(SIMS_KEY) || 'null'); state.sims = Array.isArray(s) && s.length ? migrateSims(s, state.palettes) : getDefaultSims(state.palettes); } catch { state.sims = getDefaultSims(state.palettes); }
-        try { const st = JSON.parse(localStorage.getItem(STATS_KEY) || 'null'); if (st) state.stats = { ...state.stats, ...st }; } catch {}
-        try { const lk = JSON.parse(localStorage.getItem(LEAKS_KEY) || 'null'); if (Array.isArray(lk)) state.leaks = lk; } catch {}
-        try {
-          const eq = JSON.parse(localStorage.getItem(ERRORS_KEY) || 'null');
-          if (Array.isArray(eq)) {
-            state.errorQueue = eq.map(e => {
-              const sim = state.sims.find(s => s.id === e.simId);
-              return { ...e, street: e.street || sim?.street || 'Preflop', streetGroup: e.streetGroup || getStreetGroup(e.street || sim?.street || 'Preflop') };
-            });
-          }
-        } catch {}
-        try { const bt = JSON.parse(localStorage.getItem(BATCHES_KEY) || 'null'); if (Array.isArray(bt)) state.batches = bt; } catch {}
-        try { const lc = JSON.parse(localStorage.getItem(LIFE_KEY) || 'null'); if (Array.isArray(lc)) state.lifeCheckins = lc; } catch {}
-        try { const mt = JSON.parse(localStorage.getItem(META_KEY) || 'null'); if (mt && mt.updatedAt) state.meta = mt; } catch {}
-        try { const sy = JSON.parse(localStorage.getItem(SYNC_KEY) || 'null'); if (sy) state.sync = { ...state.sync, ...sy }; } catch {}
+        }
+        return Array.from(map.values());
       }
+
+      function readLegacyJSON(keys) {
+        for (const k of keys) {
+          try { const raw = localStorage.getItem(k); if (raw) return JSON.parse(raw); } catch {}
+        }
+        return null;
+      }
+
+      function loadAll() {
+        // 1. Pre-migration snapshot backup before touching anything
+        try {
+          const existingCanonical = localStorage.getItem(CANONICAL_KEY);
+          if (existingCanonical) {
+            localStorage.setItem(BACKUP_KEY, existingCanonical);
+          } else {
+            const legacySims = readLegacyJSON(LEGACY_SIMS_KEYS);
+            if (Array.isArray(legacySims) && legacySims.length) {
+              localStorage.setItem(BACKUP_KEY, JSON.stringify({ migratedFromLegacyAt: new Date().toISOString(), sims: legacySims }));
+            }
+          }
+        } catch {}
+
+        // 2. Load canonical state + sweep legacy keys for non-destructive merge
+        let canonical = null;
+        try { canonical = JSON.parse(localStorage.getItem(CANONICAL_KEY) || 'null'); } catch {}
+
+        const palLegacy = readLegacyJSON(LEGACY_PAL_KEYS);
+        const palSource = canonical?.palettes || palLegacy;
+        if (palSource && Array.isArray(palSource.preflop) && Array.isArray(palSource.postflop)) {
+          const def = getDefaultPalettes(palSource.allInDark !== false);
+          state.palettes = {
+            allInDark: palSource.allInDark !== false,
+            preflop: palSource.preflop.length ? palSource.preflop : def.preflop,
+            postflop: palSource.postflop.length ? palSource.postflop : def.postflop
+          };
+        }
+
+        const legacySims = readLegacyJSON(LEGACY_SIMS_KEYS);
+        const mergedSims = mergeSimsById(getDefaultSims(state.palettes), [], state.palettes);
+        let finalSims = [];
+        if (Array.isArray(canonical?.sims) && canonical.sims.length) finalSims = mergeSimsById(finalSims, canonical.sims, state.palettes);
+        if (Array.isArray(legacySims) && legacySims.length) finalSims = mergeSimsById(finalSims, legacySims, state.palettes);
+        state.sims = finalSims.length ? finalSims : mergedSims;
+
+        const statsSource = canonical?.stats || readLegacyJSON(LEGACY_STATS_KEYS);
+        if (statsSource) state.stats = { ...state.stats, ...statsSource };
+
+        const leaksSource = canonical?.leaks || readLegacyJSON(LEGACY_LEAKS_KEYS);
+        if (Array.isArray(leaksSource)) state.leaks = leaksSource;
+
+        const eqSource = canonical?.errorQueue || readLegacyJSON(LEGACY_ERRORS_KEYS);
+        if (Array.isArray(eqSource)) {
+          state.errorQueue = eqSource.map(e => {
+            const sim = state.sims.find(s => s.id === e.simId);
+            const st = e.street || sim?.street || 'Preflop';
+            return { ...e, street: st, streetGroup: e.streetGroup || getStreetGroup(st) };
+          });
+        }
+
+        const batchesSource = canonical?.batches || readLegacyJSON(LEGACY_BATCHES_KEYS);
+        if (Array.isArray(batchesSource)) state.batches = batchesSource;
+
+        const lifeSource = canonical?.lifeCheckins || readLegacyJSON(LEGACY_LIFE_KEYS);
+        if (Array.isArray(lifeSource)) state.lifeCheckins = lifeSource;
+
+        if (canonical?.updatedAt) state.meta.updatedAt = canonical.updatedAt;
+        if (typeof canonical?.masteryThreshold === 'number') state.masteryThreshold = canonical.masteryThreshold;
+
+        try { const sy = JSON.parse(localStorage.getItem(SYNC_PREFS_KEY) || 'null'); if (sy) state.sync = { ...state.sync, ...sy }; } catch {}
+
+        persistAllLocal();
+      }
+
+      const getFullPayload = () => ({
+        schemaVersion: 6.2,
+        version: 'v6.2',
+        updatedAt: state.meta.updatedAt,
+        masteryThreshold: state.masteryThreshold,
+        palettes: state.palettes,
+        sims: state.sims,
+        stats: state.stats,
+        leaks: state.leaks,
+        errorQueue: state.errorQueue,
+        batches: state.batches,
+        lifeCheckins: state.lifeCheckins
+      });
 
       function persistAllLocal() {
-        try {
-          localStorage.setItem(PALETTES_KEY, JSON.stringify(state.palettes));
-          localStorage.setItem(SIMS_KEY, JSON.stringify(state.sims));
-          localStorage.setItem(STATS_KEY, JSON.stringify(state.stats));
-          localStorage.setItem(LEAKS_KEY, JSON.stringify(state.leaks));
-          localStorage.setItem(ERRORS_KEY, JSON.stringify(state.errorQueue));
-          localStorage.setItem(BATCHES_KEY, JSON.stringify(state.batches));
-          localStorage.setItem(LIFE_KEY, JSON.stringify(state.lifeCheckins));
-        } catch {}
         touchUpdatedAt();
+        try {
+          localStorage.setItem(CANONICAL_KEY, JSON.stringify(getFullPayload()));
+        } catch (err) {
+          console.error('Erro ao salvar em localStorage:', err);
+        }
       }
 
-      const getFullPayload = () => ({ version: 'v6.2', updatedAt: state.meta.updatedAt, palettes: state.palettes, sims: state.sims, stats: state.stats, leaks: state.leaks, errorQueue: state.errorQueue, batches: state.batches, lifeCheckins: state.lifeCheckins });
-
-      function applyFullPayload(p) {
-        if (!p || !Array.isArray(p.sims)) throw new Error('Payload inválido');
+      function applyFullPayload(p, isMerge = true) {
+        if (!p || (!Array.isArray(p.sims) && !Array.isArray(p))) throw new Error('Payload inválido');
+        const incomingSims = Array.isArray(p) ? p : p.sims;
+        if (!isMerge && (!incomingSims || !incomingSims.length)) {
+          throw new Error('Payload remoto vazio bloqueado para proteger seus dados.');
+        }
         if (p.palettes) state.palettes = { ...getDefaultPalettes(true), ...p.palettes };
-        state.sims = migrateSims(p.sims, state.palettes);
-        if (p.stats) state.stats = { ...state.stats, ...p.stats };
-        if (Array.isArray(p.leaks)) state.leaks = p.leaks;
-        if (Array.isArray(p.errorQueue)) state.errorQueue = p.errorQueue;
-        if (Array.isArray(p.batches)) state.batches = p.batches;
-        if (Array.isArray(p.lifeCheckins)) state.lifeCheckins = p.lifeCheckins;
-        state.meta.updatedAt = p.updatedAt || new Date().toISOString();
+        state.sims = isMerge ? mergeSimsById(state.sims, incomingSims, state.palettes) : migrateSims(incomingSims, state.palettes);
+        if (!Array.isArray(p)) {
+          if (p.stats) state.stats = { ...state.stats, ...p.stats };
+          if (Array.isArray(p.leaks)) state.leaks = p.leaks;
+          if (Array.isArray(p.errorQueue)) state.errorQueue = p.errorQueue;
+          if (Array.isArray(p.batches)) state.batches = p.batches;
+          if (Array.isArray(p.lifeCheckins)) state.lifeCheckins = p.lifeCheckins;
+          if (typeof p.masteryThreshold === 'number') state.masteryThreshold = p.masteryThreshold;
+          if (p.updatedAt) state.meta.updatedAt = p.updatedAt;
+        }
         persistAllLocal(); updateMiniTopHUD(); populateSimFilter(); renderEdList();
         if (state.sims.length) loadIntoEditor(state.sims[0].id);
         renderHUD(); updateSyncMetaUI(); dealHand();
@@ -1205,16 +1438,29 @@
         return `<div class="playing-card ${dims} flex flex-col justify-between select-none"><div class="flex items-center justify-between leading-none ${s.cls}"><span class="text-sm sm:text-base font-extrabold font-mono">${rank}</span><span class="text-[10px]">${s.symbol}</span></div><div class="self-center leading-none text-xl sm:text-2xl ${s.cls}">${s.symbol}</div></div>`;
       }
       const parseBoard = (str) => !str ? [] : (str.match(/[2-9TJQKA][shdcSHDC]/g) || []).map(m => ({ rank: m[0].toUpperCase(), suit: m[1].toLowerCase() }));
-      function randomSuits(notation) {
-        const r1 = notation[0], r2 = notation[1], t = notation.length === 3 ? notation[2] : 'p';
-        const pool = ['s', 'h', 'd', 'c'].sort(() => Math.random() - 0.5);
-        if (t === 's') return [{ rank: r1, suit: pool[0] }, { rank: r2, suit: pool[0] }, 'Suited'];
-        if (t === 'o') return [{ rank: r1, suit: pool[0] }, { rank: r2, suit: pool[1] }, 'Offsuit'];
-        return [{ rank: r1, suit: pool[0] }, { rank: r2, suit: pool[1] }, 'Pocket Pair'];
+
+      function pickComboForHand(sim, hand) {
+        const combos = getCombosForHand(hand);
+        const comboMatrix = sim.comboMatrix || {};
+        const withWeights = combos.filter(c => comboMatrix[c.key] && Object.keys(comboMatrix[c.key]).length > 0);
+        const chosenCombo = withWeights.length
+          ? withWeights[Math.floor(Math.random() * withWeights.length)]
+          : combos[Math.floor(Math.random() * combos.length)];
+        const kind = hand.length === 2 ? 'Pocket Pair' : (hand.endsWith('s') ? 'Suited' : 'Offsuit');
+        return {
+          comboKey: chosenCombo.key,
+          label: chosenCombo.label,
+          cards: [
+            { rank: hand[0], suit: chosenCombo.suits[0] },
+            { rank: hand[1], suit: chosenCombo.suits[1] }
+          ],
+          kind
+        };
       }
 
-      function getFreqs(sim, hand) {
-        const raw = (sim.matrix && sim.matrix[hand]) || {};
+      function getFreqs(sim, hand, comboKey = null) {
+        const comboRaw = (comboKey && sim.comboMatrix && sim.comboMatrix[comboKey]) || null;
+        const raw = (comboRaw && Object.keys(comboRaw).length) ? comboRaw : ((sim.matrix && sim.matrix[hand]) || {});
         const sum = Object.entries(raw).reduce((a, [k, v]) => sim.actions.some(x => x.id === k) && v > 0 ? a + Number(v) : a, 0);
         if (sum <= 0) return {};
         const out = {};
@@ -1223,7 +1469,7 @@
       }
 
       function renderMatrix(el, sim, opts = {}) {
-        const { highlight = null, isEditor = false, onPaint = null, lowConfSet = null } = opts;
+        const { highlight = null, selected = null, lockedHands = null, isEditor = false, onPaint = null, onSelect = null, lowConfSet = null } = opts;
         el.innerHTML = '';
         const actMap = {}; (sim.actions || []).forEach(a => actMap[a.id] = a);
         for (let r = 0; r < 13; r++) {
@@ -1231,6 +1477,8 @@
             const hand = getMatrixHand(r, c), cell = document.createElement('div');
             cell.className = 'matrix-cell';
             if (highlight === hand) cell.classList.add('matrix-cell-highlight');
+            if (selected === hand) cell.classList.add('matrix-cell-selected');
+            if (lockedHands && lockedHands.has(hand)) cell.classList.add('matrix-cell-locked');
             if (lowConfSet && lowConfSet.has(hand)) cell.classList.add('matrix-cell-lowconf');
             const raw = (sim.matrix && sim.matrix[hand]) || {};
             const entries = Object.entries(raw).filter(([k, v]) => v > 0 && actMap[k]);
@@ -1241,9 +1489,16 @@
             const lbl = document.createElement('span'); lbl.className = 'cell-label'; lbl.textContent = hand; cell.appendChild(lbl);
             cell.title = entries.length ? `${hand}: ` + entries.map(([id, v]) => `${actMap[id].label} ${Math.round((v / sum) * 100)}%`).join(' | ') : `${hand}: Vazio`;
             if (isEditor && onPaint) {
-              cell.addEventListener('mousedown', e => { e.preventDefault(); state.isPainting = true; onPaint(hand); });
+              cell.addEventListener('mousedown', e => {
+                e.preventDefault();
+                if (onSelect) onSelect(hand);
+                if (e.button === 2) return;
+                state.isPainting = true;
+                onPaint(hand);
+              });
+              cell.addEventListener('contextmenu', e => { e.preventDefault(); if (onSelect) onSelect(hand); });
               cell.addEventListener('mouseenter', () => { if (state.isPainting) onPaint(hand); });
-              cell.addEventListener('touchstart', e => { e.preventDefault(); state.isPainting = true; onPaint(hand); }, { passive: false });
+              cell.addEventListener('touchstart', e => { e.preventDefault(); if (onSelect) onSelect(hand); state.isPainting = true; onPaint(hand); }, { passive: false });
             }
             el.appendChild(cell);
           }
@@ -1270,11 +1525,19 @@
         if ([...sel.options].some(o => o.value === cur)) sel.value = cur;
       }
 
-      function updateDrillProgressUI() {
+      function getCloseHandsOpts() {
+        return {
+          colMargin: Number(document.getElementById('tr-col-margin').value) || 0,
+          anchorColRank: document.getElementById('tr-col-anchor').value || 'auto'
+        };
+      }
+
+      function updateDrillProgressUI(poolCount = null) {
         const target = Number(document.getElementById('tr-queue-size').value) || 0, pct = target > 0 ? Math.min(100, (state.drill.played / target) * 100) : 0;
         document.getElementById('drill-mode-label').textContent = state.drill.errorMode ? '🎯 Modo Erros' : 'Lote Padrão';
         document.getElementById('drill-progress-txt').textContent = target > 0 ? `${state.drill.played} / ${target}` : `${state.drill.played} / ∞`;
         document.getElementById('drill-acc-txt').textContent = `${state.drill.played > 0 ? Math.round((state.drill.correct / state.drill.played) * 100) : 0}%`;
+        if (poolCount !== null) document.getElementById('drill-pool-txt').textContent = `${poolCount} mãos`;
         document.getElementById('drill-mastery-txt').textContent = state.masteryThreshold > 0 ? `${state.masteryThreshold} acertos` : 'Manual';
         document.getElementById('drill-progress-bar').style.width = `${pct}%`;
       }
@@ -1292,12 +1555,23 @@
       }
 
       function dealHand() {
-        const cat = document.getElementById('tr-hand-cat').value, empty = document.getElementById('table-empty'), wrap = document.getElementById('table-wrapper');
-        let sim, hand;
+        const cat = document.getElementById('tr-hand-cat').value;
+        const closeOpts = getCloseHandsOpts();
+        const ignoreFilterOnErrors = document.getElementById('tr-ignore-filter-errors').checked;
+        const empty = document.getElementById('table-empty'), wrap = document.getElementById('table-wrapper');
+        let sim, hand, poolCount = 0;
+
         if (state.drill.errorMode && state.errorQueue.length) {
           const stFilter = document.getElementById('tr-filter-street').value;
-          const poolErrs = stFilter === 'Todas' ? state.errorQueue : state.errorQueue.filter(e => (e.street || 'Preflop') === stFilter);
+          let poolErrs = stFilter === 'Todas' ? state.errorQueue : state.errorQueue.filter(e => (e.street || 'Preflop') === stFilter);
+          if (!ignoreFilterOnErrors && cat !== 'all') {
+            poolErrs = poolErrs.filter(e => {
+              const s = state.sims.find(x => x.id === e.simId);
+              return matchesCategory(e.hand, cat, s, closeOpts);
+            });
+          }
           const list = poolErrs.length ? poolErrs : state.errorQueue;
+          poolCount = list.length;
           const item = list[Math.floor(Math.random() * list.length)];
           sim = state.sims.find(s => s.id === item.simId) || state.sims.find(s => s.street === item.street) || state.sims[0];
           hand = item.hand;
@@ -1307,12 +1581,16 @@
           if (simId !== 'all') pool = pool.filter(s => s.id === simId);
           if (!pool.length) { empty.classList.remove('hidden'); wrap.classList.add('hidden'); return; }
           sim = pool[Math.floor(Math.random() * pool.length)];
-          const validHands = Object.keys(sim.matrix || {}).filter(h => Object.keys(getFreqs(sim, h)).length > 0 && matchesCategory(h, cat));
-          if (!validHands.length) { empty.classList.remove('hidden'); wrap.classList.add('hidden'); return; }
+          const validHands = Object.keys(sim.matrix || {}).filter(h => Object.keys(getFreqs(sim, h)).length > 0 && matchesCategory(h, cat, sim, closeOpts));
+          poolCount = validHands.length;
+          if (!validHands.length) { empty.classList.remove('hidden'); wrap.classList.add('hidden'); updateDrillProgressUI(0); return; }
           hand = validHands[Math.floor(Math.random() * validHands.length)];
         }
         empty.classList.add('hidden'); wrap.classList.remove('hidden');
         state.currentSim = sim; state.currentHand = hand; state.answered = false;
+
+        const comboInfo = pickComboForHand(sim, hand);
+        state.currentCombo = comboInfo;
 
         document.getElementById('tbl-street-badge').textContent = sim.street.toUpperCase();
         document.getElementById('tbl-format-badge').textContent = (sim.format || 'Vanilla').toUpperCase();
@@ -1332,16 +1610,17 @@
         document.getElementById('icm-tax').textContent = `${Number(icm.taxPct || 0)}%`;
         document.getElementById('icm-cover-badge').textContent = icm.cover || 'Cover OK';
 
-        const [c1, c2, kind] = randomSuits(hand);
-        render8MaxSeats(sim, cardHTML(c1.rank, c1.suit, 'lg') + cardHTML(c2.rank, c2.suit, 'lg'));
+        render8MaxSeats(sim, cardHTML(comboInfo.cards[0].rank, comboInfo.cards[0].suit, 'lg') + cardHTML(comboInfo.cards[1].rank, comboInfo.cards[1].suit, 'lg'));
         document.getElementById('tbl-board-cards').innerHTML = parseBoard(sim.board).map(c => cardHTML(c.rank, c.suit, 'md')).join('');
-        document.getElementById('tbl-hand-text').textContent = hand; document.getElementById('tbl-hand-kind').textContent = kind;
+        document.getElementById('tbl-hand-text').textContent = hand;
+        document.getElementById('tbl-combo-key').textContent = comboInfo.label;
+        document.getElementById('tbl-hand-kind').textContent = comboInfo.kind;
 
         const bar = document.getElementById('tbl-action-bar');
         bar.innerHTML = sim.actions.map((a, i) => `<button type="button" data-act="${a.id}" class="tr-act-btn px-3 py-2 rounded-lg font-bold text-xs text-white border transition active:scale-95 shadow flex items-center gap-1.5" style="background-color:${a.color}33; border-color:${a.color}"><span>${a.label}</span>${a.sizeMeta ? `<span class="text-[9px] font-mono opacity-80">(${a.sizeMeta})</span>` : ''}<kbd class="text-[9px] font-mono px-1 py-0.5 rounded bg-black/40">${i + 1}</kbd></button>`).join('');
         bar.querySelectorAll('.tr-act-btn').forEach(b => b.addEventListener('click', () => submitAnswer(b.dataset.act)));
 
-        document.getElementById('popup-hand-badge').textContent = hand;
+        document.getElementById('popup-hand-badge').textContent = `${hand} (${comboInfo.label})`;
         document.getElementById('popup-feedback').className = 'rounded-xl border border-hnBorder bg-hnBg p-3 text-center';
         document.getElementById('popup-feedback').innerHTML = `<p class="text-xs text-slate-400">Escolha uma ação na mesa (<kbd class="px-1 bg-hnPanelAlt border border-hnBorder rounded text-slate-200">1–${sim.actions.length}</kbd>) para revelar o gabarito.</p>`;
         document.getElementById('popup-leak-box').classList.add('hidden'); document.getElementById('leak-saved-badge').classList.add('hidden');
@@ -1350,14 +1629,15 @@
         document.getElementById('popup-notes').textContent = 'Responda para visualizar a nota estratégica e ICM.';
         document.getElementById('popup-matrix-lock').classList.remove('hidden');
         renderMatrix(document.getElementById('popup-matrix-grid'), sim, { highlight: hand });
-        updateDrillProgressUI(); startTimer();
+        updateDrillProgressUI(poolCount); startTimer();
       }
 
       function submitAnswer(chosenId, timedOut = false) {
         if (state.answered || !state.currentSim) return;
         state.answered = true; clearInterval(state.timerId);
-        const sim = state.currentSim, hand = state.currentHand, strict = document.getElementById('tr-strict-mode').value === 'strict';
-        const freqs = getFreqs(sim, hand), sortedFreqs = Object.entries(freqs).sort((a, b) => b[1] - a[1]);
+        const sim = state.currentSim, hand = state.currentHand, comboKey = state.currentCombo?.comboKey || null;
+        const strict = document.getElementById('tr-strict-mode').value === 'strict';
+        const freqs = getFreqs(sim, hand, comboKey), sortedFreqs = Object.entries(freqs).sort((a, b) => b[1] - a[1]);
         const bestId = sortedFreqs[0]?.[0] || null, secondId = sortedFreqs[1]?.[0] || bestId, chosenFreq = freqs[chosenId] || 0;
         let isWin = false, isMixed = false;
         if (strict && sortedFreqs.length > 1) isWin = !timedOut && chosenId === (state.rng.last === 1 ? bestId : secondId);
@@ -1368,7 +1648,7 @@
         state.stats.total++; state.drill.played++;
 
         const streetGroup = getStreetGroup(sim.street);
-        const existingErrIdx = state.errorQueue.findIndex(e => e.simId === sim.id && e.hand === hand && (e.streetGroup || getStreetGroup(e.street)) === streetGroup);
+        const existingErrIdx = state.errorQueue.findIndex(e => e.simId === sim.id && e.hand === hand && (e.comboKey || null) === comboKey && (e.streetGroup || getStreetGroup(e.street)) === streetGroup);
         let masteredMsg = '';
         if (isWin) {
           state.stats.correct++; state.drill.correct++; state.stats.streak++;
@@ -1379,8 +1659,8 @@
         } else {
           state.stats.streak = 0; state.drill.errors++;
           if (existingErrIdx !== -1) { state.errorQueue[existingErrIdx].streak = 0; state.errorQueue[existingErrIdx].chosen = chosenAct.label; state.errorQueue[existingErrIdx].expected = mixSummary; state.errorQueue[existingErrIdx].street = sim.street; state.errorQueue[existingErrIdx].streetGroup = streetGroup; }
-          else { state.errorQueue.unshift({ id: `${sim.id}_${hand}_${Date.now()}`, simId: sim.id, simTitle: sim.title, street: sim.street, streetGroup, hand, chosen: chosenAct.label, expected: mixSummary, streak: 0, ts: Date.now() }); if (state.errorQueue.length > 300) state.errorQueue.length = 300; }
-          const key = `${sim.street} • ${sim.title} • ${hand}`; state.drill.worst[key] = (state.drill.worst[key] || 0) + 1;
+          else { state.errorQueue.unshift({ id: `${sim.id}_${hand}_${comboKey || ''}_${Date.now()}`, simId: sim.id, simTitle: sim.title, street: sim.street, streetGroup, hand, comboKey, chosen: chosenAct.label, expected: mixSummary, streak: 0, ts: Date.now() }); if (state.errorQueue.length > 300) state.errorQueue.length = 300; }
+          const key = `${sim.street} • ${sim.title} • ${comboKey || hand}`; state.drill.worst[key] = (state.drill.worst[key] || 0) + 1;
         }
         if (!state.stats.byStreet[sim.street]) state.stats.byStreet[sim.street] = { total: 0, correct: 0 };
         state.stats.byStreet[sim.street].total++; if (isWin) state.stats.byStreet[sim.street].correct++;
@@ -1448,7 +1728,7 @@
         document.getElementById('ed-actions-title').textContent = `Ações Ativas neste Spot (${isPreflop ? 'Pré-Flop' : 'Pós-Flop'} • máx. 8)`;
       }
 
-      // Editor
+      // Editor & Combo Inspector
       function buildEditorSeatControls(folded = [], bets = {}) {
         const fSet = new Set(folded);
         document.getElementById('ed-folded-checks').innerHTML = POS_8MAX.map(p => `<label class="flex items-center gap-1 text-[11px] font-mono text-slate-300 cursor-pointer"><input type="checkbox" class="ed-fold-cb rounded" value="${p}" ${fSet.has(p) ? 'checked' : ''}>${p}</label>`).join('');
@@ -1463,8 +1743,8 @@
       }
 
       function newInEditor() {
-        state.edId = null; state.paintMode = 'single';
-        document.getElementById('ed-heading').textContent = 'Nova Simulação (8-Max + ICM + Mix)';
+        state.edId = null; state.paintMode = 'single'; state.edLockedHands = new Set(); state.edComboMatrix = {}; state.edSelectedHand = 'AKs';
+        document.getElementById('ed-heading').textContent = 'Nova Simulação (8-Max + ICM + Mix + Combos)';
         document.getElementById('btn-ed-duplicate').classList.add('hidden'); document.getElementById('btn-ed-delete').classList.add('hidden');
         ['ed-title', 'ed-pot-odds', 'ed-board', 'ed-notes', 'upi-input'].forEach(id => document.getElementById(id).value = '');
         document.getElementById('upi-preview-box').classList.add('hidden');
@@ -1473,7 +1753,7 @@
         updateStreetRuleUI('Preflop');
         buildEditorSeatControls([], { SB: 0.5, BB: 1.0 });
         state.edActions = JSON.parse(JSON.stringify(state.palettes.preflop)); state.edMatrix = {}; state.edBrush = state.edActions[0]?.id || null;
-        initMixWeights(); updatePaintModeUI(); renderEdActions(); renderEdBrushes(); renderMixSliders(); renderOcrCalibSelect(); renderEdMatrix(); renderEdList();
+        initMixWeights(); updatePaintModeUI(); renderEdActions(); renderEdBrushes(); renderMixSliders(); renderOcrCalibSelect(); renderEdMatrix(); renderComboInspector(); renderEdList();
       }
 
       function loadIntoEditor(id) {
@@ -1492,9 +1772,12 @@
         updateStreetRuleUI(s.street);
         buildEditorSeatControls(s.folded || [], s.bets || {});
         state.edActions = enforceStreetActions(s.street, s.actions, state.palettes);
-        state.edMatrix = filterMatrixToAllowedActions(s.matrix || {}, state.edActions.map(a => a.id), null);
+        const allowedIds = state.edActions.map(a => a.id);
+        state.edMatrix = filterMatrixToAllowedActions(s.matrix || {}, allowedIds, null);
+        state.edComboMatrix = JSON.parse(JSON.stringify(s.comboMatrix || {}));
+        state.edLockedHands = new Set(s.lockedHands || []);
         state.edBrush = state.edActions[0]?.id || null;
-        initMixWeights(); updatePaintModeUI(); renderEdActions(); renderEdBrushes(); renderMixSliders(); renderOcrCalibSelect(); renderEdMatrix(); renderEdList();
+        initMixWeights(); updatePaintModeUI(); renderEdActions(); renderEdBrushes(); renderMixSliders(); renderOcrCalibSelect(); renderEdMatrix(); renderComboInspector(); renderEdList();
       }
 
       function handleEditorStreetChange() {
@@ -1508,8 +1791,76 @@
         state.edBrush = state.edActions[0]?.id || null;
         state.ocr.calibration = {}; state.ocr.scanResults = {}; state.ocr.lowConfSet.clear();
         document.getElementById('ocr-review-bar').classList.add('hidden');
-        initMixWeights(); renderEdActions(); renderEdBrushes(); renderMixSliders(); renderOcrCalibSelect(); renderEdMatrix();
+        initMixWeights(); renderEdActions(); renderEdBrushes(); renderMixSliders(); renderOcrCalibSelect(); renderEdMatrix(); renderComboInspector();
         toast(`Street alterada para ${nextStreet}: ações e matriz filtradas.`);
+      }
+
+      // Bidirectional recalculation: combos -> 13x13 aggregate cell
+      function recalcCellFromCombos(hand) {
+        const combos = getCombosForHand(hand);
+        const actTotals = {};
+        let count = 0;
+        for (const c of combos) {
+          const cw = state.edComboMatrix[c.key];
+          if (!cw) continue;
+          const norm = normalizeWeights(cw);
+          for (const [actId, pct] of Object.entries(norm)) {
+            actTotals[actId] = (actTotals[actId] || 0) + pct;
+          }
+          count++;
+        }
+        if (count > 0 && Object.keys(actTotals).length > 0) {
+          state.edMatrix[hand] = normalizeWeights(actTotals);
+        }
+      }
+
+      function renderComboInspector() {
+        const hand = state.edSelectedHand || 'AKs';
+        const combos = getCombosForHand(hand);
+        const isLocked = state.edLockedHands.has(hand);
+        const kindTxt = hand.length === 2 ? '6 combos par' : (hand.endsWith('s') ? '4 combos suited' : '12 combos offsuit');
+        document.getElementById('combo-inspector-hand').textContent = hand;
+        document.getElementById('combo-inspector-sub').textContent = `${kindTxt} • Clique para pintar`;
+        const lockBtn = document.getElementById('btn-combo-lock');
+        lockBtn.textContent = isLocked ? '🔒 Travado' : '🔓 Livre';
+        lockBtn.className = isLocked
+          ? 'px-2 py-1 rounded bg-amber-500/20 border border-amber-400 text-[10px] font-mono font-bold text-amber-200'
+          : 'px-2 py-1 rounded bg-hnPanel border border-hnBorder text-[10px] font-mono font-bold text-slate-300';
+
+        const actMap = {}; state.edActions.forEach(a => actMap[a.id] = a);
+        const grid = document.getElementById('combo-inspector-grid');
+        grid.innerHTML = combos.map(c => {
+          const raw = state.edComboMatrix[c.key] || {};
+          const entries = Object.entries(raw).filter(([k, v]) => v > 0 && actMap[k]);
+          const sum = entries.reduce((a, [, v]) => a + Number(v), 0);
+          const bgSegs = sum > 0
+            ? entries.map(([id, v]) => `<div style="width:${(v / sum) * 100}%; background:${actMap[id].color}"></div>`).join('')
+            : `<div style="width:100%; background:#141923"></div>`;
+          const topAct = entries.length ? actMap[entries.sort((a, b) => b[1] - a[1])[0][0]]?.short || '' : '';
+          return `<button type="button" data-ckey="${c.key}" class="combo-tile relative overflow-hidden rounded-lg border border-hnBorder hover:border-cyan-300 h-10 text-left flex items-center justify-between px-2 font-mono text-[11px] font-bold text-white">
+            <div class="absolute inset-0 flex opacity-45 pointer-events-none">${bgSegs}</div>
+            <span class="relative z-10 drop-shadow">${c.label}</span>
+            <span class="relative z-10 text-[9px] px-1 rounded bg-black/50">${topAct || '—'}</span>
+          </button>`;
+        }).join('');
+
+        grid.querySelectorAll('.combo-tile').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const ckey = btn.dataset.ckey;
+            if (state.paintMode === 'erase') {
+              delete state.edComboMatrix[ckey];
+            } else if (state.paintMode === 'mix') {
+              const obj = {};
+              for (const [k, v] of Object.entries(state.mixWeights)) if (Number(v) > 0 && state.edActions.some(a => a.id === k)) obj[k] = Number(v);
+              if (Object.keys(obj).length) state.edComboMatrix[ckey] = obj;
+            } else if (state.edBrush) {
+              state.edComboMatrix[ckey] = { [state.edBrush]: 100 };
+            }
+            recalcCellFromCombos(hand);
+            renderEdMatrix();
+            renderComboInspector();
+          });
+        });
       }
 
       function initMixWeights() { state.mixWeights = {}; state.edActions.forEach((a, i) => { state.mixWeights[a.id] = i === 0 ? 50 : (i === 1 ? 50 : 0); }); }
@@ -1526,11 +1877,11 @@
       function renderEdActions() {
         const wrap = document.getElementById('ed-actions-list');
         wrap.innerHTML = state.edActions.map((a, i) => `<div class="flex items-center gap-1.5 bg-hnPanel border border-hnBorder rounded-lg px-2 py-1.5"><input type="color" data-i="${i}" value="${a.color}" class="ed-act-col w-6 h-6 rounded border-0 bg-transparent cursor-pointer"><input type="text" data-i="${i}" value="${a.label}" class="ed-act-lbl flex-1 bg-hnBg border border-hnBorder rounded px-2 py-0.5 text-xs text-white"><input type="text" data-i="${i}" value="${a.short || ''}" placeholder="cod" class="ed-act-sh w-10 bg-hnBg border border-hnBorder rounded px-1 py-0.5 text-[10px] font-mono text-sky-300 text-center"><input type="text" data-i="${i}" value="${a.sizeMeta || ''}" placeholder="size" class="ed-act-sz w-14 bg-hnBg border border-hnBorder rounded px-1.5 py-0.5 text-[11px] font-mono text-amber-300"><button type="button" data-i="${i}" class="ed-act-del px-1.5 py-0.5 rounded bg-rose-500/10 text-rose-400 text-xs font-bold">✕</button></div>`).join('');
-        wrap.querySelectorAll('.ed-act-col').forEach(i => i.addEventListener('input', e => { state.edActions[e.target.dataset.i].color = e.target.value; renderEdBrushes(); renderMixSliders(); renderEdMatrix(); }));
+        wrap.querySelectorAll('.ed-act-col').forEach(i => i.addEventListener('input', e => { state.edActions[e.target.dataset.i].color = e.target.value; renderEdBrushes(); renderMixSliders(); renderEdMatrix(); renderComboInspector(); }));
         wrap.querySelectorAll('.ed-act-lbl').forEach(i => i.addEventListener('input', e => { state.edActions[e.target.dataset.i].label = e.target.value; renderEdBrushes(); renderMixSliders(); renderOcrCalibSelect(); }));
-        wrap.querySelectorAll('.ed-act-sh').forEach(i => i.addEventListener('input', e => { state.edActions[e.target.dataset.i].short = e.target.value; }));
+        wrap.querySelectorAll('.ed-act-sh').forEach(i => i.addEventListener('input', e => { state.edActions[e.target.dataset.i].short = e.target.value; renderComboInspector(); }));
         wrap.querySelectorAll('.ed-act-sz').forEach(i => i.addEventListener('input', e => { state.edActions[e.target.dataset.i].sizeMeta = e.target.value; }));
-        wrap.querySelectorAll('.ed-act-del').forEach(b => b.addEventListener('click', e => { if (state.edActions.length <= 1) return toast('Mínimo de 1 ação.', true); state.edActions.splice(e.target.dataset.i, 1); if (!state.edActions.some(a => a.id === state.edBrush)) state.edBrush = state.edActions[0].id; renderEdActions(); renderEdBrushes(); renderMixSliders(); renderOcrCalibSelect(); renderEdMatrix(); }));
+        wrap.querySelectorAll('.ed-act-del').forEach(b => b.addEventListener('click', e => { if (state.edActions.length <= 1) return toast('Mínimo de 1 ação.', true); state.edActions.splice(e.target.dataset.i, 1); if (!state.edActions.some(a => a.id === state.edBrush)) state.edBrush = state.edActions[0].id; renderEdActions(); renderEdBrushes(); renderMixSliders(); renderOcrCalibSelect(); renderEdMatrix(); renderComboInspector(); }));
       }
       function renderEdBrushes() {
         const wrap = document.getElementById('ed-painter-brushes');
@@ -1539,16 +1890,31 @@
       }
       function renderEdMatrix() {
         renderMatrix(document.getElementById('ed-matrix-grid'), { actions: state.edActions, matrix: state.edMatrix }, {
-          isEditor: true, lowConfSet: state.ocr.lowConfSet,
+          isEditor: true, selected: state.edSelectedHand, lockedHands: state.edLockedHands, lowConfSet: state.ocr.lowConfSet,
+          onSelect: hand => { state.edSelectedHand = hand; renderComboInspector(); },
           onPaint: hand => {
             state.ocr.lowConfSet.delete(hand);
-            if (state.paintMode === 'erase') { delete state.edMatrix[hand]; renderEdMatrix(); return; }
-            if (state.paintMode === 'mix') { const obj = {}; for (const [k, v] of Object.entries(state.mixWeights)) if (Number(v) > 0 && state.edActions.some(a => a.id === k)) obj[k] = Number(v); if (Object.keys(obj).length) state.edMatrix[hand] = obj; renderEdMatrix(); return; }
+            if (state.paintMode === 'erase') {
+              delete state.edMatrix[hand];
+              getCombosForHand(hand).forEach(c => delete state.edComboMatrix[c.key]);
+              renderEdMatrix(); renderComboInspector(); return;
+            }
+            if (state.paintMode === 'mix') {
+              const obj = {}; for (const [k, v] of Object.entries(state.mixWeights)) if (Number(v) > 0 && state.edActions.some(a => a.id === k)) obj[k] = Number(v);
+              if (Object.keys(obj).length) {
+                state.edMatrix[hand] = obj;
+                if (!state.edLockedHands.has(hand)) getCombosForHand(hand).forEach(c => { state.edComboMatrix[c.key] = { ...obj }; });
+              }
+              renderEdMatrix(); renderComboInspector(); return;
+            }
             if (!state.edBrush) return;
             const f = Number(document.getElementById('ed-painter-freq').value) || 100;
             if (f === 100) state.edMatrix[hand] = { [state.edBrush]: 100 };
             else { if (!state.edMatrix[hand]) state.edMatrix[hand] = {}; state.edMatrix[hand][state.edBrush] = f; }
-            renderEdMatrix();
+            if (!state.edLockedHands.has(hand)) {
+              getCombosForHand(hand).forEach(c => { state.edComboMatrix[c.key] = { ...state.edMatrix[hand] }; });
+            }
+            renderEdMatrix(); renderComboInspector();
           }
         });
       }
@@ -1699,15 +2065,16 @@
         const allowedIds = state.edActions.map(a => a.id);
         for (const [hand, weights] of Object.entries(state.ocr.scanResults)) {
           if (onlyHighConf && state.ocr.lowConfSet.has(hand)) continue;
+          if (state.edLockedHands.has(hand)) continue;
           const filtered = filterMatrixToAllowedActions({ [hand]: weights }, allowedIds, null)[hand];
           if (filtered) state.edMatrix[hand] = filtered;
         }
         if (onlyHighConf) {
-          for (const hand of [...state.ocr.lowConfSet]) { delete state.edMatrix[hand]; }
+          for (const hand of [...state.ocr.lowConfSet]) { if (!state.edLockedHands.has(hand)) delete state.edMatrix[hand]; }
         }
         state.ocr.lowConfSet.clear();
         document.getElementById('ocr-review-bar').classList.add('hidden');
-        renderEdMatrix();
+        renderEdMatrix(); renderComboInspector();
         toast(onlyHighConf ? 'Células de alta confiança aplicadas!' : 'Todas as células OCR aplicadas!');
       }
 
@@ -1733,7 +2100,7 @@
       function runUPIPreview(apply = false) {
         const res = parseWeightedUPI(document.getElementById('upi-input').value, state.edActions, state.edBrush), box = document.getElementById('upi-preview-box');
         box.classList.remove('hidden'); box.innerHTML = `<div class="text-emerald-400 font-mono">Prévia: ${Object.keys(res.parsedMatrix).length} mãos (${res.appliedCount} entradas).</div>` + (res.errors.length ? `<div class="text-rose-400 font-mono">Erros: ${res.errors.join(' | ')}</div>` : '');
-        if (apply) { if (res.errors.length) return toast('Corrija os erros.', true); for (const [h, map] of Object.entries(res.parsedMatrix)) { state.edMatrix[h] = normalizeWeights(map); } renderEdMatrix(); toast('Range aplicado!'); }
+        if (apply) { if (res.errors.length) return toast('Corrija os erros.', true); for (const [h, map] of Object.entries(res.parsedMatrix)) { if (!state.edLockedHands.has(h)) state.edMatrix[h] = normalizeWeights(map); } renderEdMatrix(); renderComboInspector(); toast('Range aplicado!'); }
       }
 
       function buildBoardPicker() {
@@ -1759,11 +2126,11 @@
         if ([...errSel.options].some(o => o.value === curErrSpot)) errSel.value = curErrSpot;
 
         const filteredErrs = state.errorQueue.filter(e => (stSel === 'all' || (e.street || 'Preflop') === stSel) && (errSel.value === 'all' || e.simTitle === errSel.value));
-        document.getElementById('hud-error-queue-tbody').innerHTML = filteredErrs.length ? filteredErrs.map(e => `<tr><td class="py-2 pr-2 text-slate-200 font-medium">${e.simTitle}</td><td class="py-2 px-2 font-mono text-sky-300">${e.street || 'Preflop'}</td><td class="py-2 px-2 font-mono font-bold text-amber-300">${e.hand}</td><td class="py-2 px-2 font-mono text-rose-300">${e.chosen}</td><td class="py-2 px-2 font-mono text-emerald-300">${e.expected}</td><td class="py-2 px-2 text-center font-mono text-sky-300">${e.streak || 0}/${state.masteryThreshold || '∞'}</td><td class="py-2 pl-2 text-right whitespace-nowrap space-x-1"><button type="button" data-id="${e.id}" class="err-resolve px-2 py-0.5 rounded bg-emerald-600/25 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold">Resolvida</button><button type="button" data-id="${e.id}" class="err-reset-streak px-2 py-0.5 rounded bg-hnPanelAlt border border-hnBorder text-slate-300 text-[10px]">Reset</button><button type="button" data-id="${e.id}" class="err-edit px-2 py-0.5 rounded bg-sky-600/25 border border-sky-500/40 text-sky-300 text-[10px] font-bold">Editar</button></td></tr>`).join('') : `<tr><td colspan="7" class="py-6 text-center text-slate-500">Nenhuma mão na fila de erros.</td></tr>`;
+        document.getElementById('hud-error-queue-tbody').innerHTML = filteredErrs.length ? filteredErrs.map(e => `<tr><td class="py-2 pr-2 text-slate-200 font-medium">${e.simTitle}</td><td class="py-2 px-2 font-mono text-sky-300">${e.street || 'Preflop'}</td><td class="py-2 px-2 font-mono font-bold text-amber-300">${e.hand}${e.comboKey ? ` <span class="text-cyan-300 text-[10px]">(${e.comboKey})</span>` : ''}</td><td class="py-2 px-2 font-mono text-rose-300">${e.chosen}</td><td class="py-2 px-2 font-mono text-emerald-300">${e.expected}</td><td class="py-2 px-2 text-center font-mono text-sky-300">${e.streak || 0}/${state.masteryThreshold || '∞'}</td><td class="py-2 pl-2 text-right whitespace-nowrap space-x-1"><button type="button" data-id="${e.id}" class="err-resolve px-2 py-0.5 rounded bg-emerald-600/25 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold">Resolvida</button><button type="button" data-id="${e.id}" class="err-reset-streak px-2 py-0.5 rounded bg-hnPanelAlt border border-hnBorder text-slate-300 text-[10px]">Reset</button><button type="button" data-id="${e.id}" class="err-edit px-2 py-0.5 rounded bg-sky-600/25 border border-sky-500/40 text-sky-300 text-[10px] font-bold">Editar</button></td></tr>`).join('') : `<tr><td colspan="7" class="py-6 text-center text-slate-500">Nenhuma mão na fila de erros.</td></tr>`;
 
         document.querySelectorAll('.err-resolve').forEach(b => b.addEventListener('click', () => { state.errorQueue = state.errorQueue.filter(x => x.id !== b.dataset.id); persistAllLocal(); updateMiniTopHUD(); renderHUD(); toast('Removida dos erros.'); }));
         document.querySelectorAll('.err-reset-streak').forEach(b => b.addEventListener('click', () => { const it = state.errorQueue.find(x => x.id === b.dataset.id); if (it) { it.streak = 0; persistAllLocal(); renderHUD(); toast('Streak zerado.'); } }));
-        document.querySelectorAll('.err-edit').forEach(b => b.addEventListener('click', () => { const it = state.errorQueue.find(x => x.id === b.dataset.id); if (!it) return; state.editingErrorId = it.id; document.getElementById('err-edit-meta').textContent = `${it.simTitle} • ${it.street || 'Preflop'} • ${it.hand}`; document.getElementById('err-edit-expected').value = it.expected || ''; document.getElementById('err-edit-streak').value = it.streak || 0; const m = document.getElementById('edit-error-modal'); m.classList.remove('hidden'); m.classList.add('flex'); }));
+        document.querySelectorAll('.err-edit').forEach(b => b.addEventListener('click', () => { const it = state.errorQueue.find(x => x.id === b.dataset.id); if (!it) return; state.editingErrorId = it.id; document.getElementById('err-edit-meta').textContent = `${it.simTitle} • ${it.street || 'Preflop'} • ${it.comboKey || it.hand}`; document.getElementById('err-edit-expected').value = it.expected || ''; document.getElementById('err-edit-streak').value = it.streak || 0; const m = document.getElementById('edit-error-modal'); m.classList.remove('hidden'); m.classList.add('flex'); }));
 
         document.getElementById('hud-by-street').innerHTML = ['Preflop', 'Flop', 'Turn', 'River'].map(st => { const d = byStreet[st] || { total: 0, correct: 0 }, p = d.total > 0 ? (d.correct / d.total) * 100 : 0; return `<div><div class="flex justify-between text-xs mb-1"><span class="font-semibold text-slate-200">${st}</span><span class="font-mono text-slate-400">${d.correct}/${d.total} (${p.toFixed(0)}%)</span></div><div class="w-full h-2 rounded bg-hnBg overflow-hidden border border-hnBorder"><div class="h-full ${barColor(p)}" style="width:${p}%"></div></div></div>`; }).join('');
         const counts = {}; state.leaks.forEach(l => counts[l.tag] = (counts[l.tag] || 0) + 1);
@@ -1787,7 +2154,7 @@
       }
       function handleImportJSON(file) {
         if (!file) return;
-        const r = new FileReader(); r.onload = () => { try { const p = JSON.parse(r.result); if (Array.isArray(p)) { state.sims = migrateSims(p, state.palettes); persistAllLocal(); renderEdList(); populateSimFilter(); if (state.sims.length) loadIntoEditor(state.sims[0].id); dealHand(); } else applyFullPayload(p); toast('Backup importado!'); } catch { toast('JSON inválido.', true); } }; r.readAsText(file);
+        const r = new FileReader(); r.onload = () => { try { const p = JSON.parse(r.result); applyFullPayload(p, true); toast('Backup importado e mesclado!'); } catch (e) { toast(e.message || 'JSON inválido.', true); } }; r.readAsText(file);
       }
 
       function updateSyncMetaUI() {
@@ -1797,10 +2164,10 @@
         badge.textContent = configured ? 'Supabase Configurado' : 'Offline / Local';
         badge.className = configured ? 'px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40' : 'px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-slate-700/60 text-slate-300 border border-slate-600';
       }
-      function readSyncInputs() { state.sync.key = document.getElementById('sync-key').value.trim(); state.sync.url = document.getElementById('sync-url').value.trim().replace(/\/$/, ''); state.sync.anon = document.getElementById('sync-anon').value.trim(); try { localStorage.setItem(SYNC_KEY, JSON.stringify(state.sync)); } catch {} updateSyncMetaUI(); if (!state.sync.key || !state.sync.url || !state.sync.anon) { toast('Preencha Sync Key, URL e Anon Key.', true); return false; } return true; }
-      async function cloudPush() { if (!readSyncInputs()) return; try { const payload = getFullPayload(); const res = await fetch(`${state.sync.url}/rest/v1/pokerlab_sync`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'apikey': state.sync.anon, 'Authorization': `Bearer ${state.sync.anon}`, 'Prefer': 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ sync_key: state.sync.key, payload, updated_at: payload.updatedAt }) }); if (!res.ok) throw new Error(`HTTP ${res.status}`); state.sync.lastSync = new Date().toISOString(); localStorage.setItem(SYNC_KEY, JSON.stringify(state.sync)); updateSyncMetaUI(); toast('Enviado para a nuvem!'); } catch (err) { toast(`Erro: ${err.message}`, true); } }
-      async function cloudPull() { if (!readSyncInputs()) return; try { const res = await fetch(`${state.sync.url}/rest/v1/pokerlab_sync?sync_key=eq.${encodeURIComponent(state.sync.key)}&select=payload,updated_at`, { headers: { 'apikey': state.sync.anon, 'Authorization': `Bearer ${state.sync.anon}` } }); if (!res.ok) throw new Error(`HTTP ${res.status}`); const rows = await res.json(); if (!rows.length) return toast('Sem dados para essa Sync Key.', true); applyFullPayload(rows[0].payload); state.sync.lastSync = new Date().toISOString(); localStorage.setItem(SYNC_KEY, JSON.stringify(state.sync)); updateSyncMetaUI(); toast('Baixado da nuvem!'); } catch (err) { toast(`Erro: ${err.message}`, true); } }
-      async function cloudAutoSync() { if (!readSyncInputs()) return; try { const res = await fetch(`${state.sync.url}/rest/v1/pokerlab_sync?sync_key=eq.${encodeURIComponent(state.sync.key)}&select=payload,updated_at`, { headers: { 'apikey': state.sync.anon, 'Authorization': `Bearer ${state.sync.anon}` } }); if (!res.ok) throw new Error(`HTTP ${res.status}`); const rows = await res.json(); if (!rows.length) return cloudPush(); if (new Date(rows[0].updated_at || 0).getTime() > new Date(state.meta.updatedAt || 0).getTime()) { applyFullPayload(rows[0].payload); state.sync.lastSync = new Date().toISOString(); localStorage.setItem(SYNC_KEY, JSON.stringify(state.sync)); updateSyncMetaUI(); toast('Sincronizado (nuvem aplicada).'); } else await cloudPush(); } catch (err) { toast(`Erro: ${err.message}`, true); } }
+      function readSyncInputs() { state.sync.key = document.getElementById('sync-key').value.trim(); state.sync.url = document.getElementById('sync-url').value.trim().replace(/\/$/, ''); state.sync.anon = document.getElementById('sync-anon').value.trim(); try { localStorage.setItem(SYNC_PREFS_KEY, JSON.stringify(state.sync)); } catch {} updateSyncMetaUI(); if (!state.sync.key || !state.sync.url || !state.sync.anon) { toast('Preencha Sync Key, URL e Anon Key.', true); return false; } return true; }
+      async function cloudPush() { if (!readSyncInputs()) return; try { const payload = getFullPayload(); const res = await fetch(`${state.sync.url}/rest/v1/pokerlab_sync`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'apikey': state.sync.anon, 'Authorization': `Bearer ${state.sync.anon}`, 'Prefer': 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ sync_key: state.sync.key, payload, updated_at: payload.updatedAt }) }); if (!res.ok) throw new Error(`HTTP ${res.status}`); state.sync.lastSync = new Date().toISOString(); localStorage.setItem(SYNC_PREFS_KEY, JSON.stringify(state.sync)); updateSyncMetaUI(); toast('Enviado para a nuvem!'); } catch (err) { toast(`Erro: ${err.message}`, true); } }
+      async function cloudPull() { if (!readSyncInputs()) return; try { const res = await fetch(`${state.sync.url}/rest/v1/pokerlab_sync?sync_key=eq.${encodeURIComponent(state.sync.key)}&select=payload,updated_at`, { headers: { 'apikey': state.sync.anon, 'Authorization': `Bearer ${state.sync.anon}` } }); if (!res.ok) throw new Error(`HTTP ${res.status}`); const rows = await res.json(); if (!rows.length) return toast('Sem dados para essa Sync Key.', true); applyFullPayload(rows[0].payload, true); state.sync.lastSync = new Date().toISOString(); localStorage.setItem(SYNC_PREFS_KEY, JSON.stringify(state.sync)); updateSyncMetaUI(); toast('Baixado e mesclado com segurança!'); } catch (err) { toast(`Erro: ${err.message}`, true); } }
+      async function cloudAutoSync() { if (!readSyncInputs()) return; try { const res = await fetch(`${state.sync.url}/rest/v1/pokerlab_sync?sync_key=eq.${encodeURIComponent(state.sync.key)}&select=payload,updated_at`, { headers: { 'apikey': state.sync.anon, 'Authorization': `Bearer ${state.sync.anon}` } }); if (!res.ok) throw new Error(`HTTP ${res.status}`); const rows = await res.json(); if (!rows.length) return cloudPush(); const remotePayload = rows[0].payload; const remoteSimsCount = Array.isArray(remotePayload?.sims) ? remotePayload.sims.length : 0; if (!remoteSimsCount && state.sims.length) { toast('Nuvem vazia: mantendo simulações locais e enviando.'); return cloudPush(); } if (new Date(rows[0].updated_at || 0).getTime() > new Date(state.meta.updatedAt || 0).getTime()) { applyFullPayload(remotePayload, true); state.sync.lastSync = new Date().toISOString(); localStorage.setItem(SYNC_PREFS_KEY, JSON.stringify(state.sync)); updateSyncMetaUI(); toast('Sincronizado (merge aplicado).'); } else await cloudPush(); } catch (err) { toast(`Erro: ${err.message}`, true); } }
 
       // Events
       document.addEventListener('mouseup', () => { state.isPainting = false; });
@@ -1808,9 +2175,9 @@
       document.addEventListener('paste', e => { if (state.activeTab !== 'editor') return; const item = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/')); if (item) loadImageToOCR(item.getAsFile()); });
 
       document.querySelectorAll('.nav-tab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
-      ['tr-filter-street', 'tr-hand-cat'].forEach(id => document.getElementById(id).addEventListener('change', () => { populateSimFilter(); dealHand(); }));
+      ['tr-filter-street', 'tr-hand-cat', 'tr-col-margin', 'tr-col-anchor'].forEach(id => document.getElementById(id).addEventListener('change', () => { populateSimFilter(); dealHand(); }));
       document.getElementById('tr-filter-sim').addEventListener('change', dealHand);
-      document.getElementById('tr-queue-size').addEventListener('change', updateDrillProgressUI);
+      document.getElementById('tr-queue-size').addEventListener('change', () => updateDrillProgressUI());
       document.getElementById('btn-next-hand-top').addEventListener('click', dealHand);
       document.getElementById('btn-reset-queue').addEventListener('click', () => resetDrillQueue(false));
       document.getElementById('btn-error-drill').addEventListener('click', () => { if (!state.errorQueue.length) return toast('Fila de erros vazia!', true); resetDrillQueue(!state.drill.errorMode); });
@@ -1821,6 +2188,45 @@
       document.getElementById('btn-mode-mix').addEventListener('click', () => { state.paintMode = 'mix'; updatePaintModeUI(); renderMixSliders(); });
       document.getElementById('btn-ed-eraser').addEventListener('click', () => { state.paintMode = state.paintMode === 'erase' ? 'single' : 'erase'; updatePaintModeUI(); renderEdBrushes(); });
 
+      // Combo Inspector actions
+      document.getElementById('btn-combo-lock').addEventListener('click', () => {
+        const h = state.edSelectedHand || 'AKs';
+        if (state.edLockedHands.has(h)) state.edLockedHands.delete(h);
+        else state.edLockedHands.add(h);
+        renderEdMatrix(); renderComboInspector();
+      });
+      document.getElementById('btn-combo-copy-cell').addEventListener('click', () => {
+        const h = state.edSelectedHand || 'AKs', cellW = state.edMatrix[h];
+        if (!cellW) return toast('Célula vazia.', true);
+        getCombosForHand(h).forEach(c => { state.edComboMatrix[c.key] = { ...cellW }; });
+        renderComboInspector(); toast(`Célula ${h} copiada para os combos.`);
+      });
+      document.getElementById('btn-combo-clear').addEventListener('click', () => {
+        const h = state.edSelectedHand || 'AKs';
+        getCombosForHand(h).forEach(c => delete state.edComboMatrix[c.key]);
+        renderComboInspector(); toast(`Combos de ${h} limpos.`);
+      });
+      document.getElementById('btn-combo-suit-spades').addEventListener('click', () => {
+        if (!state.edBrush) return;
+        const h = state.edSelectedHand || 'AKs';
+        getCombosForHand(h).forEach(c => { if (c.suits.includes('s')) state.edComboMatrix[c.key] = { [state.edBrush]: 100 }; });
+        recalcCellFromCombos(h); renderEdMatrix(); renderComboInspector();
+      });
+      document.getElementById('btn-combo-suit-hearts').addEventListener('click', () => {
+        if (!state.edBrush) return;
+        const h = state.edSelectedHand || 'AKs';
+        getCombosForHand(h).forEach(c => { if (c.suits.includes('h')) state.edComboMatrix[c.key] = { [state.edBrush]: 100 }; });
+        recalcCellFromCombos(h); renderEdMatrix(); renderComboInspector();
+      });
+      document.getElementById('btn-combo-board-match').addEventListener('click', () => {
+        if (!state.edBrush) return;
+        const h = state.edSelectedHand || 'AKs';
+        const boardSuits = new Set(parseBoard(document.getElementById('ed-board').value).map(c => c.suit));
+        if (!boardSuits.size) return toast('Preencha o board primeiro.', true);
+        getCombosForHand(h).forEach(c => { if (c.suits.some(s => boardSuits.has(s))) state.edComboMatrix[c.key] = { [state.edBrush]: 100 }; });
+        recalcCellFromCombos(h); renderEdMatrix(); renderComboInspector();
+      });
+
       document.querySelectorAll('.mix-preset').forEach(b => b.addEventListener('click', () => { const p = b.dataset.preset; initMixWeights(); const ids = state.edActions.map(a => a.id); if (p === '50/50' && ids.length >= 2) { state.mixWeights[ids[0]] = 50; state.mixWeights[ids[1]] = 50; } if (p === '70/30' && ids.length >= 2) { state.mixWeights[ids[0]] = 70; state.mixWeights[ids[1]] = 30; } if (p === '33/33/33' && ids.length >= 3) { state.mixWeights[ids[0]] = 34; state.mixWeights[ids[1]] = 33; state.mixWeights[ids[2]] = 33; } renderMixSliders(); }));
       document.getElementById('btn-mix-normalize').addEventListener('click', () => { const sum = Object.values(state.mixWeights).reduce((a, b) => a + Number(b || 0), 0); if (sum <= 0) return; for (const k of Object.keys(state.mixWeights)) state.mixWeights[k] = Math.round((state.mixWeights[k] / sum) * 100); renderMixSliders(); });
 
@@ -1830,7 +2236,7 @@
       document.getElementById('btn-toggle-allin-shade').addEventListener('click', () => { state.palettes.allInDark = !state.palettes.allInDark; const ai = state.palettes.postflop.find(a => a.id === 'po_allin'); if (ai) ai.color = state.palettes.allInDark ? '#6d28d9' : '#9333ea'; renderPalettesEditor(); });
       document.getElementById('btn-add-preflop-act').addEventListener('click', () => { state.palettes.preflop.push({ id: `pf_${Date.now()}`, label: 'Extra', short: 'EX', color: '#06b6d4', sizeMeta: '' }); renderPalettesEditor(); });
       document.getElementById('btn-add-postflop-act').addEventListener('click', () => { state.palettes.postflop.push({ id: `po_${Date.now()}`, label: 'Extra', short: 'EX', color: '#06b6d4', sizeMeta: '' }); renderPalettesEditor(); });
-      document.getElementById('btn-palette-apply-spot').addEventListener('click', () => { const st = document.getElementById('ed-street').value; state.edActions = JSON.parse(JSON.stringify((st === 'Preflop' ? state.palettes.preflop : state.palettes.postflop).slice(0, 8))); state.edMatrix = filterMatrixToAllowedActions(state.edMatrix, state.edActions.map(a => a.id), null); state.edBrush = state.edActions[0]?.id || null; initMixWeights(); renderEdActions(); renderEdBrushes(); renderMixSliders(); renderOcrCalibSelect(); renderEdMatrix(); toast(`Paleta ${st} aplicada!`); });
+      document.getElementById('btn-palette-apply-spot').addEventListener('click', () => { const st = document.getElementById('ed-street').value; state.edActions = JSON.parse(JSON.stringify((st === 'Preflop' ? state.palettes.preflop : state.palettes.postflop).slice(0, 8))); state.edMatrix = filterMatrixToAllowedActions(state.edMatrix, state.edActions.map(a => a.id), null); state.edBrush = state.edActions[0]?.id || null; initMixWeights(); renderEdActions(); renderEdBrushes(); renderMixSliders(); renderOcrCalibSelect(); renderEdMatrix(); renderComboInspector(); toast(`Paleta ${st} aplicada!`); });
       document.getElementById('btn-palette-save-global').addEventListener('click', () => { persistAllLocal(); toast('Paletas salvas globalmente!'); });
 
       // OCR events
@@ -1861,7 +2267,7 @@
       document.getElementById('btn-ocr-clear-low').addEventListener('click', () => { for (const h of state.ocr.lowConfSet) delete state.ocr.scanResults[h]; state.ocr.lowConfSet.clear(); document.getElementById('ocr-review-bar').classList.add('hidden'); renderEdMatrix(); });
 
       // Other events
-      document.getElementById('btn-save-leak').addEventListener('click', () => { if (!state.currentSim || !state.currentHand) return; state.leaks.unshift({ tag: document.getElementById('popup-leak-tag').value, hand: state.currentHand, sim: state.currentSim.title, street: state.currentSim.street, ts: Date.now() }); if (state.leaks.length > 100) state.leaks.length = 100; persistAllLocal(); document.getElementById('leak-saved-badge').classList.remove('hidden'); toast('Leak registrado.'); });
+      document.getElementById('btn-save-leak').addEventListener('click', () => { if (!state.currentSim || !state.currentHand) return; state.leaks.unshift({ tag: document.getElementById('popup-leak-tag').value, hand: state.currentHand, comboKey: state.currentCombo?.comboKey || null, sim: state.currentSim.title, street: state.currentSim.street, ts: Date.now() }); if (state.leaks.length > 100) state.leaks.length = 100; persistAllLocal(); document.getElementById('leak-saved-badge').classList.remove('hidden'); toast('Leak registrado.'); });
       document.getElementById('btn-expand-matrix').addEventListener('click', () => { if (!state.currentSim || !state.answered) return toast('Responda primeiro.', true); document.getElementById('modal-matrix-title').textContent = state.currentSim.title; document.getElementById('modal-matrix-hand').textContent = state.currentHand; document.getElementById('modal-matrix-legend').innerHTML = state.currentSim.actions.map(a => `<span class="flex items-center gap-1.5 text-slate-300"><span class="w-2.5 h-2.5 rounded-sm" style="background:${a.color}"></span>${a.label}</span>`).join(''); renderMatrix(document.getElementById('modal-matrix-grid'), state.currentSim, { highlight: state.currentHand }); document.getElementById('matrix-modal').classList.remove('hidden'); document.getElementById('matrix-modal').classList.add('flex'); });
       document.getElementById('btn-close-matrix-modal').addEventListener('click', () => { document.getElementById('matrix-modal').classList.add('hidden'); document.getElementById('matrix-modal').classList.remove('flex'); });
       document.getElementById('btn-close-report').addEventListener('click', () => { document.getElementById('report-modal').classList.add('hidden'); document.getElementById('report-modal').classList.remove('flex'); });
@@ -1877,25 +2283,32 @@
       document.getElementById('btn-clear-board').addEventListener('click', () => { document.getElementById('ed-board').value = ''; });
       document.getElementById('btn-ed-add-action').addEventListener('click', () => { if (state.edActions.length >= 8) return toast('Máximo de 8 ações.', true); const st = document.getElementById('ed-street').value; const prefix = getStreetGroup(st) === 'preflop' ? 'pf' : 'po'; const id = `${prefix}_act_${Date.now()}`; state.edActions.push({ id, label: 'Nova Ação', short: 'NA', color: '#06b6d4', sizeMeta: '' }); state.edBrush = id; initMixWeights(); renderEdActions(); renderEdBrushes(); renderMixSliders(); renderOcrCalibSelect(); });
       document.getElementById('btn-upi-preview').addEventListener('click', () => runUPIPreview(false)); document.getElementById('btn-upi-apply').addEventListener('click', () => runUPIPreview(true));
-      document.getElementById('btn-ed-clear-matrix').addEventListener('click', () => { state.edMatrix = {}; renderEdMatrix(); });
+      document.getElementById('btn-ed-clear-matrix').addEventListener('click', () => { state.edMatrix = {}; state.edComboMatrix = {}; renderEdMatrix(); renderComboInspector(); });
 
       document.getElementById('btn-ed-save').addEventListener('click', () => {
         const title = document.getElementById('ed-title').value.trim(); if (!title) return toast('Informe um nome.', true);
         const street = document.getElementById('ed-street').value;
         const actions = enforceStreetActions(street, state.edActions, state.palettes);
-        const matrix = filterMatrixToAllowedActions(state.edMatrix, actions.map(a => a.id), null);
+        const allowedIds = actions.map(a => a.id);
+        const matrix = filterMatrixToAllowedActions(state.edMatrix, allowedIds, null);
+        const comboMatrix = {};
+        for (const [ck, cw] of Object.entries(state.edComboMatrix || {})) {
+          const filtered = filterMatrixToAllowedActions({ [ck]: cw }, allowedIds, null)[ck];
+          if (filtered) comboMatrix[ck] = filtered;
+        }
+        const lockedHands = Array.from(state.edLockedHands);
         const folded = [...document.querySelectorAll('.ed-fold-cb:checked')].map(cb => cb.value), bets = {};
         document.querySelectorAll('.ed-bet-inp').forEach(inp => { const v = parseFloat(inp.value) || 0; if (v > 0) bets[inp.dataset.pos] = v; });
-        const obj = { id: state.edId || `sim-${Date.now()}`, title, format: document.getElementById('ed-format').value, field: document.getElementById('ed-field').value, street, potOdds: document.getElementById('ed-pot-odds').value.trim(), heroPos: document.getElementById('ed-hero-pos').value, villainPos: document.getElementById('ed-villain-pos').value, stack: parseFloat(document.getElementById('ed-stack').value) || 25, pot: parseFloat(document.getElementById('ed-pot').value) || 3.5, board: document.getElementById('ed-board').value.trim(), notes: document.getElementById('ed-notes').value.trim(), icm: { stage: document.getElementById('ed-icm-stage').value.trim() || 'Padrão', bf: parseFloat(document.getElementById('ed-icm-bf').value) || 1.15, jumpPct: parseFloat(document.getElementById('ed-icm-jump').value) || 0, taxPct: parseFloat(document.getElementById('ed-icm-tax').value) || 0, cover: document.getElementById('ed-icm-cover').value }, folded, bets, actions: JSON.parse(JSON.stringify(actions)), matrix: JSON.parse(JSON.stringify(matrix)) };
+        const obj = { id: state.edId || `sim-${Date.now()}`, title, format: document.getElementById('ed-format').value, field: document.getElementById('ed-field').value, street, potOdds: document.getElementById('ed-pot-odds').value.trim(), heroPos: document.getElementById('ed-hero-pos').value, villainPos: document.getElementById('ed-villain-pos').value, stack: parseFloat(document.getElementById('ed-stack').value) || 25, pot: parseFloat(document.getElementById('ed-pot').value) || 3.5, board: document.getElementById('ed-board').value.trim(), notes: document.getElementById('ed-notes').value.trim(), icm: { stage: document.getElementById('ed-icm-stage').value.trim() || 'Padrão', bf: parseFloat(document.getElementById('ed-icm-bf').value) || 1.15, jumpPct: parseFloat(document.getElementById('ed-icm-jump').value) || 0, taxPct: parseFloat(document.getElementById('ed-icm-tax').value) || 0, cover: document.getElementById('ed-icm-cover').value }, folded, bets, actions: JSON.parse(JSON.stringify(actions)), matrix: JSON.parse(JSON.stringify(matrix)), comboMatrix, lockedHands };
         if (state.edId) { const i = state.sims.findIndex(x => x.id === state.edId); if (i !== -1) state.sims[i] = obj; } else { state.sims.push(obj); state.edId = obj.id; }
-        state.edActions = JSON.parse(JSON.stringify(actions)); state.edMatrix = JSON.parse(JSON.stringify(matrix));
-        persistAllLocal(); renderEdList(); populateSimFilter(); renderEdActions(); renderEdBrushes(); renderEdMatrix();
+        state.edActions = JSON.parse(JSON.stringify(actions)); state.edMatrix = JSON.parse(JSON.stringify(matrix)); state.edComboMatrix = JSON.parse(JSON.stringify(comboMatrix));
+        persistAllLocal(); renderEdList(); populateSimFilter(); renderEdActions(); renderEdBrushes(); renderEdMatrix(); renderComboInspector();
         document.getElementById('btn-ed-duplicate').classList.remove('hidden'); document.getElementById('btn-ed-delete').classList.remove('hidden'); document.getElementById('ed-heading').textContent = `Editando: ${obj.title}`; toast('Simulação salva!');
       });
       document.getElementById('btn-ed-duplicate').addEventListener('click', () => { const orig = state.sims.find(x => x.id === state.edId); if (!orig) return; const copy = { ...JSON.parse(JSON.stringify(orig)), id: `sim-${Date.now()}`, title: `${orig.title} (Cópia)` }; state.sims.push(copy); persistAllLocal(); loadIntoEditor(copy.id); populateSimFilter(); toast('Duplicada!'); });
       document.getElementById('btn-ed-delete').addEventListener('click', () => { if (!state.edId) return; confirmDialog('Excluir simulação?', 'Esta simulação será removida.', () => { state.sims = state.sims.filter(x => x.id !== state.edId); persistAllLocal(); populateSimFilter(); if (state.sims.length) loadIntoEditor(state.sims[0].id); else newInEditor(); toast('Excluída.'); }); });
 
-      document.getElementById('err-mastery-threshold').addEventListener('change', e => { state.masteryThreshold = Number(e.target.value); updateDrillProgressUI(); renderHUD(); });
+      document.getElementById('err-mastery-threshold').addEventListener('change', e => { state.masteryThreshold = Number(e.target.value); persistAllLocal(); updateDrillProgressUI(); renderHUD(); });
       document.getElementById('err-filter-street').addEventListener('change', renderHUD);
       document.getElementById('err-filter-spot').addEventListener('change', renderHUD);
       document.getElementById('btn-err-clear-spot').addEventListener('click', () => { const sp = document.getElementById('err-filter-spot').value; if (sp === 'all') return toast('Selecione um spot.', true); state.errorQueue = state.errorQueue.filter(e => e.simTitle !== sp); persistAllLocal(); updateMiniTopHUD(); renderHUD(); toast('Erros do spot removidos.'); });
@@ -1913,6 +2326,15 @@
       document.getElementById('input-import-json').addEventListener('change', e => { handleImportJSON(e.target.files[0]); e.target.value = ''; });
       document.getElementById('btn-cloud-export-json').addEventListener('click', () => exportBackupJSON());
       document.getElementById('input-cloud-import-json').addEventListener('change', e => { handleImportJSON(e.target.files[0]); e.target.value = ''; });
+      document.getElementById('btn-restore-boot-backup').addEventListener('click', () => {
+        try {
+          const raw = localStorage.getItem(BACKUP_KEY);
+          if (!raw) return toast('Nenhum snapshot pré-migração encontrado.', true);
+          const snap = JSON.parse(raw);
+          applyFullPayload(snap, true);
+          toast('Snapshot pré-migração restaurado e mesclado!');
+        } catch { toast('Falha ao restaurar snapshot.', true); }
+      });
       document.getElementById('btn-sync-auto').addEventListener('click', cloudAutoSync); document.getElementById('btn-sync-push').addEventListener('click', cloudPush); document.getElementById('btn-sync-pull').addEventListener('click', cloudPull);
       document.getElementById('btn-copy-sql').addEventListener('click', () => { const ta = document.createElement('textarea'); ta.value = document.getElementById('sql-snippet').textContent; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); toast('SQL copiado!'); } catch { toast('Erro ao copiar.', true); } document.body.removeChild(ta); });
 
