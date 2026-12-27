@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#090b0f">
-  <title>PokerLab Range Trainer v6.1 — 8-Max MTT, ICM, Mix & GTO Wizard OCR</title>
+  <title>PokerLab Range Trainer v6.2 — Streets Isoladas, 8-Max, ICM, Mix & GTO Wizard OCR</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -125,9 +125,9 @@
         <div class="leading-tight">
           <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white">
             PokerLab <span class="text-orange-400">Range Trainer</span>
-            <span class="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/40 ml-1">v6.1 OKLab</span>
+            <span class="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 ml-1">v6.2 Streets</span>
           </h1>
-          <p class="text-[10px] text-slate-400 font-mono">8-Max • Paletas Editáveis • Multi-Mix • GTO Wizard OCR • Vida+Poker</p>
+          <p class="text-[10px] text-slate-400 font-mono">8-Max • Streets Isoladas • Multi-Mix • GTO Wizard OCR • Vida+Poker</p>
         </div>
       </div>
 
@@ -380,7 +380,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-hnBorder">
             <div>
               <h2 id="ed-heading" class="text-base font-extrabold text-white">Editor de Simulação (8-Max + ICM + Mix)</h2>
-              <p class="text-[11px] text-slate-400">Paletas editáveis, Multi-Mix, GTO Wizard OCR em OKLab e revisão de confiança.</p>
+              <p class="text-[11px] text-slate-400">Streets isoladas (Preflop vs. Pós-Flop), paletas editáveis, Multi-Mix e GTO Wizard OCR em OKLab.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <button id="btn-ed-duplicate" type="button" class="hidden px-3 py-1.5 rounded-md bg-hnPanelAlt hover:bg-slate-700 border border-hnBorder text-slate-200 text-xs font-semibold">Duplicar</button>
@@ -412,6 +412,7 @@
               <select id="ed-street" class="w-full bg-hnBg border border-hnBorder rounded-md px-2.5 py-1.5 text-xs text-white">
                 <option value="Preflop">Preflop</option><option value="Flop">Flop</option><option value="Turn">Turn</option><option value="River">River</option>
               </select>
+              <p id="ed-street-rule-hint" class="text-[10px] font-mono text-orange-300 mt-1">Grupo: Pré-Flop (Raise 2, 3-Bet, Call, All-in, Fold)</p>
             </div>
             <div>
               <label class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Posição Hero</label>
@@ -485,8 +486,8 @@
           <div class="p-3.5 rounded-lg bg-hnBg border border-orange-500/35 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 class="text-xs font-bold uppercase tracking-wider text-orange-300">🎨 Paletas Padronizadas Editáveis (Preflop & Pós-Flop)</h3>
-                <p class="text-[11px] text-slate-400">Edite legenda, cor HEX, código curto e size; aplique no spot ou salve como padrão global.</p>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-orange-300">🎨 Paletas Padronizadas Editáveis (Isoladas por Street)</h3>
+                <p class="text-[11px] text-slate-400">Pré-Flop e Pós-Flop são estritamente isolados; ao trocar a street, ações incompatíveis são filtradas e pesos normalizados.</p>
               </div>
               <div class="flex flex-wrap items-center gap-1.5">
                 <button id="btn-palette-reset-preflop" type="button" class="px-2.5 py-1 rounded bg-hnPanel border border-hnBorder text-[11px] font-semibold text-orange-300">Padrão Preflop</button>
@@ -499,14 +500,14 @@
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
               <div class="bg-hnPanel border border-hnBorder rounded-xl p-3 space-y-2">
                 <div class="flex items-center justify-between">
-                  <span class="text-[11px] font-bold uppercase text-orange-300">Preflop (Raise 2 • All-in • Call • Fold)</span>
+                  <span class="text-[11px] font-bold uppercase text-orange-300">Preflop (Raise 2 • 3-Bet • Call • All-in • Fold)</span>
                   <button id="btn-add-preflop-act" type="button" class="text-[10px] px-2 py-0.5 rounded bg-hnPanelAlt border border-hnBorder text-emerald-300 font-bold">+ Ação</button>
                 </div>
                 <div id="palette-preflop-list" class="space-y-1.5"></div>
               </div>
               <div class="bg-hnPanel border border-hnBorder rounded-xl p-3 space-y-2">
                 <div class="flex flex-wrap items-center justify-between gap-1.5">
-                  <span class="text-[11px] font-bold uppercase text-violet-300">Pós-Flop (Bet Low, Raise Low, Call, Fold, All-in, Bet Larg, Bet Médio)</span>
+                  <span class="text-[11px] font-bold uppercase text-violet-300">Pós-Flop (Check, Call, Bet Low, Bet Med, Bet Larg, Raise Low, All-in, Fold)</span>
                   <div class="flex items-center gap-1.5">
                     <button id="btn-toggle-allin-shade" type="button" class="text-[10px] px-2 py-0.5 rounded bg-violet-600/25 border border-violet-500/40 text-violet-200 font-bold">Jam: #6d28d9/#9333ea</button>
                     <button id="btn-add-postflop-act" type="button" class="text-[10px] px-2 py-0.5 rounded bg-hnPanelAlt border border-hnBorder text-emerald-300 font-bold">+ Ação</button>
@@ -520,7 +521,7 @@
           <!-- Active Spot Actions -->
           <div class="p-3.5 rounded-lg bg-hnBg border border-hnBorder space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-300">Ações Ativas neste Spot (máx. 7)</span>
+              <span id="ed-actions-title" class="text-[11px] font-bold uppercase tracking-wider text-slate-300">Ações Ativas neste Spot (Pré-Flop • máx. 8)</span>
               <button id="btn-ed-add-action" type="button" class="px-2.5 py-1 rounded bg-hnPanelAlt hover:bg-slate-700 border border-hnBorder text-slate-200 text-[11px] font-semibold">+ Ação no Spot</button>
             </div>
             <div id="ed-actions-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
@@ -531,7 +532,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 class="text-xs font-bold uppercase tracking-wider text-sky-300">📷 GTO Wizard OCR (OKLab + Multi-Mix + Calibração)</h3>
-                <p class="text-[11px] text-slate-400">Cole com <kbd class="px-1 bg-hnPanel border border-hnBorder rounded">Ctrl+V</kbd>, ajuste as bordas 13×13, calibre cores com conta-gotas se precisar e leia a grade.</p>
+                <p class="text-[11px] text-slate-400">Cole com <kbd class="px-1 bg-hnPanel border border-hnBorder rounded">Ctrl+V</kbd>, ajuste as bordas 13×13, calibre cores com conta-gotas se precisar e leia a grade (restrita às ações da street).</p>
               </div>
               <div class="flex flex-wrap items-center gap-1.5">
                 <label class="px-3 py-1.5 rounded-md bg-sky-600/20 hover:bg-sky-600/30 border border-sky-500/40 text-sky-200 text-xs font-bold cursor-pointer">
@@ -548,7 +549,6 @@
                   <canvas id="ocr-canvas" class="max-h-[340px] w-full object-contain cursor-crosshair"></canvas>
                   <span id="ocr-placeholder" class="text-xs text-slate-500 p-4 text-center">Nenhum print carregado (Ctrl+V ou Enviar Print).</span>
                 </div>
-                <!-- 4-side crop bounds -->
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[10px] font-mono bg-hnPanel border border-hnBorder rounded-lg p-2">
                   <label class="space-y-0.5"><span class="text-slate-400">Topo: <strong id="ocr-top-val" class="text-white">0%</strong></span><input id="ocr-top" type="range" min="0" max="45" value="0" class="w-full accent-sky-500"></label>
                   <label class="space-y-0.5"><span class="text-slate-400">Base: <strong id="ocr-bot-val" class="text-white">100%</strong></span><input id="ocr-bot" type="range" min="55" max="100" value="100" class="w-full accent-sky-500"></label>
@@ -558,7 +558,6 @@
               </div>
 
               <div class="lg:col-span-5 space-y-2.5 text-xs font-mono">
-                <!-- 4x Loupe + Eyedropper -->
                 <div class="bg-hnPanel border border-hnBorder rounded-lg p-2.5 flex items-center gap-3">
                   <canvas id="ocr-loupe" width="76" height="76" class="rounded border border-sky-500/40 bg-hnBg shrink-0"></canvas>
                   <div class="space-y-1.5 flex-1">
@@ -654,7 +653,7 @@
       <div class="bg-hnPanel border border-rose-500/35 rounded-2xl p-4 sm:p-5 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-hnBorder">
           <div>
-            <h3 class="text-sm font-extrabold text-rose-300">🛠️ Editor Completo da Fila de Erros & Maestria</h3>
+            <h3 class="text-sm font-extrabold text-rose-300">🛠️ Editor Completo da Fila de Erros & Maestria (Escopo por Street)</h3>
             <p class="text-xs text-slate-400">Edite esperada/streak, marque resolvida, zere streak ou configure auto-limpeza.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
@@ -664,6 +663,9 @@
                 <option value="1">1 acerto</option><option value="2" selected>2 acertos</option><option value="3">3 acertos</option><option value="5">5 acertos</option><option value="0">Manual</option>
               </select>
             </label>
+            <select id="err-filter-street" class="bg-hnBg border border-hnBorder text-xs text-slate-200 rounded-md px-2.5 py-1.5">
+              <option value="all">Todas Streets</option><option value="Preflop">Preflop</option><option value="Flop">Flop</option><option value="Turn">Turn</option><option value="River">River</option>
+            </select>
             <select id="err-filter-spot" class="bg-hnBg border border-hnBorder text-xs text-slate-200 rounded-md px-2.5 py-1.5"><option value="all">Todos os Spots</option></select>
             <button id="btn-err-clear-spot" type="button" class="px-3 py-1.5 rounded-md bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-bold">Limpar Spot</button>
             <button id="btn-err-clear-all" type="button" class="px-3 py-1.5 rounded-md bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">Limpar Todos</button>
@@ -671,7 +673,7 @@
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs">
-            <thead><tr class="border-b border-hnBorder text-slate-400 uppercase text-[10px]"><th class="py-2 pr-2">Spot</th><th class="py-2 px-2">Mão</th><th class="py-2 px-2">Sua Ação</th><th class="py-2 px-2">Esperada</th><th class="py-2 px-2 text-center">Streak</th><th class="py-2 pl-2 text-right">Ações</th></tr></thead>
+            <thead><tr class="border-b border-hnBorder text-slate-400 uppercase text-[10px]"><th class="py-2 pr-2">Spot</th><th class="py-2 px-2">Street</th><th class="py-2 px-2">Mão</th><th class="py-2 px-2">Sua Ação</th><th class="py-2 px-2">Esperada</th><th class="py-2 px-2 text-center">Streak</th><th class="py-2 pl-2 text-right">Ações</th></tr></thead>
             <tbody id="hud-error-queue-tbody" class="divide-y divide-hnBorder/60"></tbody>
           </table>
         </div>
@@ -739,7 +741,7 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         <div class="lg:col-span-7 bg-hnPanel border border-hnBorder rounded-2xl p-4 sm:p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-hnBorder">
-            <div><h2 class="text-base font-extrabold text-white">☁️ Sincronização em Nuvem (Supabase REST)</h2><p class="text-xs text-slate-400">Preserva paletas, mix, fila de erros, check-in Vida+Poker e ICM.</p></div>
+            <div><h2 class="text-base font-extrabold text-white">☁️ Sincronização em Nuvem (Supabase REST)</h2><p class="text-xs text-slate-400">Preserva streets isoladas, paletas, mix, fila de erros, check-in Vida+Poker e ICM.</p></div>
             <span id="sync-status-badge" class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-slate-700/60 text-slate-300 border border-slate-600">Offline / Local</span>
           </div>
           <div class="grid grid-cols-1 gap-3">
@@ -857,25 +859,94 @@
         pko_large: { label: 'PKO (1k–5k+)', itm: [18, 28], ft: [0.5, 2.5], roi: [15, 45] }
       };
 
+      // Strict street group helper
+      const getStreetGroup = (street) => street === 'Preflop' ? 'preflop' : 'postflop';
+
       function getDefaultPalettes(allInDark = true) {
         return {
           allInDark,
           preflop: [
             { id: 'pf_raise2', label: 'Raise 2', short: 'R2', color: '#f97316', sizeMeta: '2.0x' },
-            { id: 'pf_allin',  label: 'All-in',  short: 'AI', color: '#7c4a2d', sizeMeta: 'Jam' },
+            { id: 'pf_3bet',   label: '3-Bet',   short: '3B', color: '#ef4444', sizeMeta: '3.2x' },
             { id: 'pf_call',   label: 'Call',    short: 'C',  color: '#22c55e', sizeMeta: 'Flat' },
+            { id: 'pf_allin',  label: 'All-in',  short: 'AI', color: '#7c4a2d', sizeMeta: 'Jam' },
             { id: 'pf_fold',   label: 'Fold',    short: 'F',  color: '#3b82f6', sizeMeta: 'Fold' }
           ],
           postflop: [
-            { id: 'po_bet_low',   label: 'Bet Low',   short: 'BL', color: '#f97316', sizeMeta: '25-33%' },
-            { id: 'po_raise_low', label: 'Raise Low', short: 'RL', color: '#7c3aed', sizeMeta: '2.2x' },
-            { id: 'po_call',      label: 'Call',      short: 'C',  color: '#22c55e', sizeMeta: 'Flat' },
-            { id: 'po_fold',      label: 'Fold',      short: 'F',  color: '#3b82f6', sizeMeta: 'Fold' },
-            { id: 'po_allin',     label: 'All-in',    short: 'AI', color: allInDark ? '#6d28d9' : '#9333ea', sizeMeta: 'Jam' },
-            { id: 'po_bet_larg',  label: 'Bet Larg',  short: 'BG', color: '#7c4a2d', sizeMeta: '75-125%' },
-            { id: 'po_bet_medio', label: 'Bet Médio', short: 'BM', color: '#ec4899', sizeMeta: '50%' }
+            { id: 'po_check',     label: 'Check',     short: 'CHK', color: '#64748b', sizeMeta: 'Check' },
+            { id: 'po_call',      label: 'Call',      short: 'C',   color: '#22c55e', sizeMeta: 'Flat' },
+            { id: 'po_bet_low',   label: 'Bet Low',   short: 'BL',  color: '#f97316', sizeMeta: '25-33%' },
+            { id: 'po_bet_med',   label: 'Bet Med',   short: 'BM',  color: '#ec4899', sizeMeta: '50%' },
+            { id: 'po_bet_larg',  label: 'Bet Larg',  short: 'BG',  color: '#7c4a2d', sizeMeta: '75-125%' },
+            { id: 'po_raise_low', label: 'Raise Low', short: 'RL',  color: '#a855f7', sizeMeta: '2.2x' },
+            { id: 'po_allin',     label: 'All-in',    short: 'AI',  color: allInDark ? '#6d28d9' : '#9333ea', sizeMeta: 'Jam' },
+            { id: 'po_fold',      label: 'Fold',      short: 'F',   color: '#3b82f6', sizeMeta: 'Fold' }
           ]
         };
+      }
+
+      // Normalize matrix weights to sum to 100
+      function normalizeWeights(weights) {
+        const entries = Object.entries(weights || {}).filter(([, v]) => Number(v) > 0);
+        if (!entries.length) return {};
+        const sum = entries.reduce((acc, [, v]) => acc + Number(v), 0);
+        const out = {};
+        let running = 0;
+        entries.forEach(([k, v], idx) => {
+          if (idx === entries.length - 1) out[k] = Math.max(1, 100 - running);
+          else {
+            const pct = Math.max(1, Math.round((Number(v) / sum) * 100));
+            out[k] = pct;
+            running += pct;
+          }
+        });
+        return out;
+      }
+
+      // Filter & re-normalize matrix to match allowed action IDs for the street
+      function filterMatrixToAllowedActions(matrix, allowedIds, fallbackActionId = null) {
+        const allowed = new Set(allowedIds);
+        const next = {};
+        for (const [hand, weights] of Object.entries(matrix || {})) {
+          const filtered = {};
+          for (const [actId, pct] of Object.entries(weights || {})) {
+            if (allowed.has(actId) && Number(pct) > 0) filtered[actId] = Number(pct);
+          }
+          if (Object.keys(filtered).length > 0) next[hand] = normalizeWeights(filtered);
+          else if (fallbackActionId && allowed.has(fallbackActionId)) next[hand] = { [fallbackActionId]: 100 };
+        }
+        return next;
+      }
+
+      // Enforce street-isolated actions on any spot
+      function enforceStreetActions(street, actions, palettes) {
+        const grp = getStreetGroup(street);
+        const paletteList = grp === 'preflop' ? palettes.preflop : palettes.postflop;
+        const paletteIds = new Set(paletteList.map(a => a.id));
+        const oppositePrefix = grp === 'preflop' ? 'po_' : 'pf_';
+
+        let list = Array.isArray(actions) ? actions.filter(a => {
+          if (!a || !a.id) return false;
+          if (a.id.startsWith(oppositePrefix)) return false;
+          if (grp === 'preflop' && (a.id.includes('bet_') || a.id === 'po_check' || a.id === 'po_raise_low')) return false;
+          if (grp === 'postflop' && (a.id === 'pf_raise2' || a.id === 'pf_3bet')) return false;
+          return true;
+        }) : [];
+
+        if (!list.length) list = JSON.parse(JSON.stringify(paletteList));
+        // Ensure canonical actions from the street palette are present if missing
+        for (const pAct of paletteList) {
+          if (!list.some(a => a.id === pAct.id) && list.length < 8) {
+            list.push(JSON.parse(JSON.stringify(pAct)));
+          }
+        }
+        return list.slice(0, 8).map((a, idx) => ({
+          id: a.id || `${grp === 'preflop' ? 'pf' : 'po'}_act_${idx}`,
+          label: a.label || a.id || `Ação ${idx + 1}`,
+          short: a.short || (a.label || 'A').slice(0, 2).toUpperCase(),
+          color: a.color || (paletteIds.has(a.id) ? paletteList.find(x => x.id === a.id).color : '#334155'),
+          sizeMeta: a.sizeMeta || ''
+        }));
       }
 
       const getMatrixHand = (r, c) => r === c ? RANKS[r] + RANKS[c] : (r < c ? RANKS[r] + RANKS[c] + 's' : RANKS[c] + RANKS[r] + 'o');
@@ -927,38 +998,38 @@
         const pf = palettes.preflop, po = palettes.postflop;
         return [
           {
-            id: 'sim-v61-bu-open-icm', title: 'BU RFI 2x / All-in — ICM Bolha (Preflop)',
+            id: 'sim-v62-bu-open-icm', title: 'BU RFI 2x / All-in — ICM Bolha (Preflop)',
             format: 'ICM', field: 'Grande', street: 'Preflop', heroPos: 'BU', villainPos: 'BB', stack: 14, pot: 2.5, potOdds: '—', board: '',
             folded: ['UTG', 'UTG1', 'LJ', 'HJ', 'CO'], bets: { SB: 0.5, BB: 1.0 },
             icm: { stage: 'Bolha / Pré-FT', bf: 1.4, jumpPct: 22, taxPct: 8, cover: 'Bubble Risk' },
-            notes: 'Paleta Preflop v6.1: Laranja = Raise 2, Marrom = All-in, Verde = Call, Azul = Fold.',
+            notes: 'Pré-Flop isolado: Raise 2, 3-Bet, Call, All-in e Fold.',
             actions: JSON.parse(JSON.stringify(pf)),
             matrix: {
               ...buildMatrix([
-                [pf[0].id, 'KQs-K9s, QJs-Q9s, JTs-J9s, T9s, KQo-KJo', 100],
-                [pf[1].id, 'AA-JJ, AKs, AKo', 100],
-                [pf[3].id, 'K5s-K2s, Q6s-Q2s, J7s-J2s, T7s-T2s, 96s-32s, A5o-32o, K9o-32o', 100]
+                ['pf_raise2', 'KQs-K9s, QJs-Q9s, JTs-J9s, T9s, KQo-KJo', 100],
+                ['pf_allin', 'AA-JJ, AKs, AKo', 100],
+                ['pf_fold', 'K5s-K2s, Q6s-Q2s, J7s-J2s, T7s-T2s, 96s-32s, A5o-32o, K9o-32o', 100]
               ]),
-              'A5s': { [pf[0].id]: 60, [pf[1].id]: 40 },
-              '88': { [pf[0].id]: 50, [pf[2].id]: 30, [pf[1].id]: 20 }
+              'A5s': { pf_raise2: 60, pf_allin: 40 },
+              '88': { pf_raise2: 50, pf_call: 30, pf_allin: 20 }
             }
           },
           {
-            id: 'sim-v61-flop-mix', title: 'Flop C-Bet Mix — Pós-Flop v6.1',
+            id: 'sim-v62-flop-mix', title: 'Flop C-Bet Mix — Pós-Flop v6.2',
             format: 'ICM', field: 'Pequeno/Médio', street: 'Flop', heroPos: 'BU', villainPos: 'BB', stack: 22, pot: 7.5, potOdds: '—', board: 'As9d4c',
             folded: ['UTG', 'UTG1', 'LJ', 'HJ', 'CO', 'SB'], bets: { BB: 0.0 },
             icm: { stage: 'Final Table', bf: 1.3, jumpPct: 26, taxPct: 7, cover: 'Cover OK' },
-            notes: 'Paleta Pós-Flop v6.1: Bet Low, Raise Low, Call, Fold, All-in, Bet Larg e Bet Médio.',
+            notes: 'Pós-Flop isolado: Check, Call, Bet Low, Bet Med, Bet Larg, Raise Low, All-in e Fold.',
             actions: JSON.parse(JSON.stringify(po)),
             matrix: {
               ...buildMatrix([
-                [po[0].id, 'AKs, AQs, KQs, QJs, AKo, AQo', 100],
-                [po[6].id, 'AJs, ATs, KJs, JTs, T9s', 100],
-                [po[5].id, 'AA, KK, QQ', 100],
-                [po[2].id, '99, 44, 88, 77', 100],
-                [po[3].id, '65s, 54s, 32s, K4o-32o', 100]
+                ['po_bet_low', 'AKs, AQs, KQs, QJs, AKo, AQo', 100],
+                ['po_bet_med', 'AJs, ATs, KJs, JTs, T9s', 100],
+                ['po_bet_larg', 'AA, KK, QQ', 100],
+                ['po_call', '99, 44, 88, 77', 100],
+                ['po_fold', '65s, 54s, 32s, K4o-32o', 100]
               ]),
-              'A5s': { [po[0].id]: 50, [po[4].id]: 30, [po[2].id]: 20 }
+              'A5s': { po_bet_low: 50, po_allin: 30, po_call: 20 }
             }
           }
         ];
@@ -1007,26 +1078,40 @@
       function migrateSims(sims, palettes) {
         if (!Array.isArray(sims)) return getDefaultSims(palettes);
         return sims.map(sim => {
-          const actions = Array.isArray(sim.actions) && sim.actions.length
-            ? sim.actions.map((a, idx) => ({ id: a.id || `act_${idx}`, label: a.label || a.id || `Ação ${idx + 1}`, short: a.short || (a.label || 'A').slice(0, 2).toUpperCase(), color: a.color || '#334155', sizeMeta: a.sizeMeta || '' }))
-            : JSON.parse(JSON.stringify(sim.street === 'Preflop' ? palettes.preflop : palettes.postflop));
-          const validIds = new Set(actions.map(a => a.id)), matrix = {};
-          for (const [hand, weights] of Object.entries(sim.matrix || {})) {
-            const clean = {};
-            for (const [k, v] of Object.entries(weights || {})) { const num = Number(v); if (num > 0 && validIds.has(k)) clean[k] = num; }
-            if (Object.keys(clean).length) matrix[hand] = clean;
+          const street = sim.street || 'Preflop';
+          const actions = enforceStreetActions(street, sim.actions, palettes);
+          const allowedIds = actions.map(a => a.id);
+          const fallbackId = allowedIds.includes('pf_fold') ? 'pf_fold' : (allowedIds.includes('po_fold') ? 'po_fold' : allowedIds[0]);
+          const matrix = filterMatrixToAllowedActions(sim.matrix || {}, allowedIds, null);
+          // Keep fallback only if had prior weights
+          for (const [h, w] of Object.entries(sim.matrix || {})) {
+            if (!matrix[h] && Object.keys(w || {}).length && fallbackId) matrix[h] = { [fallbackId]: 100 };
           }
           const icm = { stage: sim.icm?.stage || (sim.format === 'ICM' ? 'Bolha / FT' : 'Padrão'), bf: Number(sim.icm?.bf ?? 1.15), jumpPct: Number(sim.icm?.jumpPct ?? 15), taxPct: Number(sim.icm?.taxPct ?? 5), cover: sim.icm?.cover || 'Cover OK' };
-          return { ...sim, actions, matrix, icm };
+          return { ...sim, street, actions, matrix, icm };
         });
       }
 
       function loadAll() {
-        try { const pal = JSON.parse(localStorage.getItem(PALETTES_KEY) || 'null'); if (pal && Array.isArray(pal.preflop) && Array.isArray(pal.postflop)) state.palettes = { ...getDefaultPalettes(true), ...pal }; } catch {}
+        try {
+          const pal = JSON.parse(localStorage.getItem(PALETTES_KEY) || 'null');
+          if (pal && Array.isArray(pal.preflop) && Array.isArray(pal.postflop)) {
+            const def = getDefaultPalettes(pal.allInDark !== false);
+            state.palettes = { allInDark: pal.allInDark !== false, preflop: pal.preflop.length ? pal.preflop : def.preflop, postflop: pal.postflop.length ? pal.postflop : def.postflop };
+          }
+        } catch {}
         try { const s = JSON.parse(localStorage.getItem(SIMS_KEY) || 'null'); state.sims = Array.isArray(s) && s.length ? migrateSims(s, state.palettes) : getDefaultSims(state.palettes); } catch { state.sims = getDefaultSims(state.palettes); }
         try { const st = JSON.parse(localStorage.getItem(STATS_KEY) || 'null'); if (st) state.stats = { ...state.stats, ...st }; } catch {}
         try { const lk = JSON.parse(localStorage.getItem(LEAKS_KEY) || 'null'); if (Array.isArray(lk)) state.leaks = lk; } catch {}
-        try { const eq = JSON.parse(localStorage.getItem(ERRORS_KEY) || 'null'); if (Array.isArray(eq)) state.errorQueue = eq; } catch {}
+        try {
+          const eq = JSON.parse(localStorage.getItem(ERRORS_KEY) || 'null');
+          if (Array.isArray(eq)) {
+            state.errorQueue = eq.map(e => {
+              const sim = state.sims.find(s => s.id === e.simId);
+              return { ...e, street: e.street || sim?.street || 'Preflop', streetGroup: e.streetGroup || getStreetGroup(e.street || sim?.street || 'Preflop') };
+            });
+          }
+        } catch {}
         try { const bt = JSON.parse(localStorage.getItem(BATCHES_KEY) || 'null'); if (Array.isArray(bt)) state.batches = bt; } catch {}
         try { const lc = JSON.parse(localStorage.getItem(LIFE_KEY) || 'null'); if (Array.isArray(lc)) state.lifeCheckins = lc; } catch {}
         try { const mt = JSON.parse(localStorage.getItem(META_KEY) || 'null'); if (mt && mt.updatedAt) state.meta = mt; } catch {}
@@ -1046,7 +1131,7 @@
         touchUpdatedAt();
       }
 
-      const getFullPayload = () => ({ version: 'v6.1', updatedAt: state.meta.updatedAt, palettes: state.palettes, sims: state.sims, stats: state.stats, leaks: state.leaks, errorQueue: state.errorQueue, batches: state.batches, lifeCheckins: state.lifeCheckins });
+      const getFullPayload = () => ({ version: 'v6.2', updatedAt: state.meta.updatedAt, palettes: state.palettes, sims: state.sims, stats: state.stats, leaks: state.leaks, errorQueue: state.errorQueue, batches: state.batches, lifeCheckins: state.lifeCheckins });
 
       function applyFullPayload(p) {
         if (!p || !Array.isArray(p.sims)) throw new Error('Payload inválido');
@@ -1210,8 +1295,12 @@
         const cat = document.getElementById('tr-hand-cat').value, empty = document.getElementById('table-empty'), wrap = document.getElementById('table-wrapper');
         let sim, hand;
         if (state.drill.errorMode && state.errorQueue.length) {
-          const item = state.errorQueue[Math.floor(Math.random() * state.errorQueue.length)];
-          sim = state.sims.find(s => s.id === item.simId) || state.sims[0]; hand = item.hand;
+          const stFilter = document.getElementById('tr-filter-street').value;
+          const poolErrs = stFilter === 'Todas' ? state.errorQueue : state.errorQueue.filter(e => (e.street || 'Preflop') === stFilter);
+          const list = poolErrs.length ? poolErrs : state.errorQueue;
+          const item = list[Math.floor(Math.random() * list.length)];
+          sim = state.sims.find(s => s.id === item.simId) || state.sims.find(s => s.street === item.street) || state.sims[0];
+          hand = item.hand;
         } else {
           const st = document.getElementById('tr-filter-street').value, simId = document.getElementById('tr-filter-sim').value;
           let pool = st === 'Todas' ? state.sims : state.sims.filter(s => s.street === st);
@@ -1278,7 +1367,8 @@
         const mixSummary = sortedFreqs.map(([id, f]) => `${(sim.actions.find(a => a.id === id)?.label || id)} ${Math.round(f)}%`).join(' / ') || '—';
         state.stats.total++; state.drill.played++;
 
-        const existingErrIdx = state.errorQueue.findIndex(e => e.simId === sim.id && e.hand === hand);
+        const streetGroup = getStreetGroup(sim.street);
+        const existingErrIdx = state.errorQueue.findIndex(e => e.simId === sim.id && e.hand === hand && (e.streetGroup || getStreetGroup(e.street)) === streetGroup);
         let masteredMsg = '';
         if (isWin) {
           state.stats.correct++; state.drill.correct++; state.stats.streak++;
@@ -1288,9 +1378,9 @@
           }
         } else {
           state.stats.streak = 0; state.drill.errors++;
-          if (existingErrIdx !== -1) { state.errorQueue[existingErrIdx].streak = 0; state.errorQueue[existingErrIdx].chosen = chosenAct.label; state.errorQueue[existingErrIdx].expected = mixSummary; }
-          else { state.errorQueue.unshift({ id: `${sim.id}_${hand}_${Date.now()}`, simId: sim.id, simTitle: sim.title, hand, chosen: chosenAct.label, expected: mixSummary, streak: 0, ts: Date.now() }); if (state.errorQueue.length > 300) state.errorQueue.length = 300; }
-          const key = `${sim.title} • ${hand}`; state.drill.worst[key] = (state.drill.worst[key] || 0) + 1;
+          if (existingErrIdx !== -1) { state.errorQueue[existingErrIdx].streak = 0; state.errorQueue[existingErrIdx].chosen = chosenAct.label; state.errorQueue[existingErrIdx].expected = mixSummary; state.errorQueue[existingErrIdx].street = sim.street; state.errorQueue[existingErrIdx].streetGroup = streetGroup; }
+          else { state.errorQueue.unshift({ id: `${sim.id}_${hand}_${Date.now()}`, simId: sim.id, simTitle: sim.title, street: sim.street, streetGroup, hand, chosen: chosenAct.label, expected: mixSummary, streak: 0, ts: Date.now() }); if (state.errorQueue.length > 300) state.errorQueue.length = 300; }
+          const key = `${sim.street} • ${sim.title} • ${hand}`; state.drill.worst[key] = (state.drill.worst[key] || 0) + 1;
         }
         if (!state.stats.byStreet[sim.street]) state.stats.byStreet[sim.street] = { total: 0, correct: 0 };
         state.stats.byStreet[sim.street].total++; if (isWin) state.stats.byStreet[sim.street].correct++;
@@ -1348,6 +1438,16 @@
         document.querySelectorAll('.pal-del').forEach(b => b.addEventListener('click', e => { const st = e.target.dataset.street; if (state.palettes[st].length <= 2) return toast('Mínimo de 2 ações.', true); state.palettes[st].splice(e.target.dataset.idx, 1); renderPalettesEditor(); }));
       }
 
+      function updateStreetRuleUI(street) {
+        const isPreflop = street === 'Preflop';
+        const hint = document.getElementById('ed-street-rule-hint');
+        hint.textContent = isPreflop
+          ? 'Grupo: Pré-Flop (Raise 2, 3-Bet, Call, All-in, Fold)'
+          : 'Grupo: Pós-Flop (Check, Call, Bet Low, Bet Med, Bet Larg, Raise Low, All-in, Fold)';
+        hint.className = `text-[10px] font-mono mt-1 ${isPreflop ? 'text-orange-300' : 'text-violet-300'}`;
+        document.getElementById('ed-actions-title').textContent = `Ações Ativas neste Spot (${isPreflop ? 'Pré-Flop' : 'Pós-Flop'} • máx. 8)`;
+      }
+
       // Editor
       function buildEditorSeatControls(folded = [], bets = {}) {
         const fSet = new Set(folded);
@@ -1370,6 +1470,7 @@
         document.getElementById('upi-preview-box').classList.add('hidden');
         document.getElementById('ed-format').value = 'ICM'; document.getElementById('ed-field').value = 'Grande'; document.getElementById('ed-street').value = 'Preflop';
         document.getElementById('ed-hero-pos').value = 'BU'; document.getElementById('ed-villain-pos').value = 'BB'; document.getElementById('ed-stack').value = '14'; document.getElementById('ed-pot').value = '2.5';
+        updateStreetRuleUI('Preflop');
         buildEditorSeatControls([], { SB: 0.5, BB: 1.0 });
         state.edActions = JSON.parse(JSON.stringify(state.palettes.preflop)); state.edMatrix = {}; state.edBrush = state.edActions[0]?.id || null;
         initMixWeights(); updatePaintModeUI(); renderEdActions(); renderEdBrushes(); renderMixSliders(); renderOcrCalibSelect(); renderEdMatrix(); renderEdList();
@@ -1388,10 +1489,27 @@
         document.getElementById('ed-icm-stage').value = s.icm?.stage || ''; document.getElementById('ed-icm-bf').value = s.icm?.bf ?? 1.15;
         document.getElementById('ed-icm-jump').value = s.icm?.jumpPct ?? 15; document.getElementById('ed-icm-tax').value = s.icm?.taxPct ?? 5; document.getElementById('ed-icm-cover').value = s.icm?.cover || 'Cover OK';
         document.getElementById('upi-preview-box').classList.add('hidden');
+        updateStreetRuleUI(s.street);
         buildEditorSeatControls(s.folded || [], s.bets || {});
-        state.edActions = JSON.parse(JSON.stringify(s.actions)); state.edMatrix = JSON.parse(JSON.stringify(s.matrix || {}));
+        state.edActions = enforceStreetActions(s.street, s.actions, state.palettes);
+        state.edMatrix = filterMatrixToAllowedActions(s.matrix || {}, state.edActions.map(a => a.id), null);
         state.edBrush = state.edActions[0]?.id || null;
         initMixWeights(); updatePaintModeUI(); renderEdActions(); renderEdBrushes(); renderMixSliders(); renderOcrCalibSelect(); renderEdMatrix(); renderEdList();
+      }
+
+      function handleEditorStreetChange() {
+        const nextStreet = document.getElementById('ed-street').value;
+        updateStreetRuleUI(nextStreet);
+        const paletteList = getStreetGroup(nextStreet) === 'preflop' ? state.palettes.preflop : state.palettes.postflop;
+        state.edActions = JSON.parse(JSON.stringify(paletteList));
+        const allowedIds = state.edActions.map(a => a.id);
+        const fallbackId = allowedIds.includes('pf_fold') ? 'pf_fold' : (allowedIds.includes('po_fold') ? 'po_fold' : allowedIds[0]);
+        state.edMatrix = filterMatrixToAllowedActions(state.edMatrix, allowedIds, fallbackId);
+        state.edBrush = state.edActions[0]?.id || null;
+        state.ocr.calibration = {}; state.ocr.scanResults = {}; state.ocr.lowConfSet.clear();
+        document.getElementById('ocr-review-bar').classList.add('hidden');
+        initMixWeights(); renderEdActions(); renderEdBrushes(); renderMixSliders(); renderOcrCalibSelect(); renderEdMatrix();
+        toast(`Street alterada para ${nextStreet}: ações e matriz filtradas.`);
       }
 
       function initMixWeights() { state.mixWeights = {}; state.edActions.forEach((a, i) => { state.mixWeights[a.id] = i === 0 ? 50 : (i === 1 ? 50 : 0); }); }
@@ -1527,7 +1645,7 @@
               const i = (y * tmp.width + x) * 4;
               const r = data[i], g = data[i + 1], bl = data[i + 2];
               const lum = (r + g + bl) / 3, sat = Math.max(r, g, bl) - Math.min(r, g, bl);
-              if (lum > 235 && sat < 20) continue; // ignore white text
+              if (lum > 235 && sat < 20) continue;
               labs.push(rgbToOklab(r, g, bl));
             }
           }
@@ -1573,15 +1691,16 @@
         document.getElementById('ocr-status').textContent = `Lidas ${scanned}/169 células (${lowConf.size} baixa confiança).`;
         document.getElementById('ocr-lowconf-count').textContent = String(lowConf.size);
         document.getElementById('ocr-review-bar').classList.remove('hidden');
-        // Preview in matrix with low-conf highlights
         renderMatrix(document.getElementById('ed-matrix-grid'), { actions: state.edActions, matrix: { ...state.edMatrix, ...results } }, { isEditor: true, lowConfSet: lowConf });
         toast(`OCR OKLab concluído (${scanned} células)!`);
       }
 
       function applyOcrResults(onlyHighConf = false) {
+        const allowedIds = state.edActions.map(a => a.id);
         for (const [hand, weights] of Object.entries(state.ocr.scanResults)) {
           if (onlyHighConf && state.ocr.lowConfSet.has(hand)) continue;
-          state.edMatrix[hand] = weights;
+          const filtered = filterMatrixToAllowedActions({ [hand]: weights }, allowedIds, null)[hand];
+          if (filtered) state.edMatrix[hand] = filtered;
         }
         if (onlyHighConf) {
           for (const hand of [...state.ocr.lowConfSet]) { delete state.edMatrix[hand]; }
@@ -1614,7 +1733,7 @@
       function runUPIPreview(apply = false) {
         const res = parseWeightedUPI(document.getElementById('upi-input').value, state.edActions, state.edBrush), box = document.getElementById('upi-preview-box');
         box.classList.remove('hidden'); box.innerHTML = `<div class="text-emerald-400 font-mono">Prévia: ${Object.keys(res.parsedMatrix).length} mãos (${res.appliedCount} entradas).</div>` + (res.errors.length ? `<div class="text-rose-400 font-mono">Erros: ${res.errors.join(' | ')}</div>` : '');
-        if (apply) { if (res.errors.length) return toast('Corrija os erros.', true); for (const [h, map] of Object.entries(res.parsedMatrix)) { const sum = Object.values(map).reduce((a, b) => a + b, 0), norm = {}; for (const [k, v] of Object.entries(map)) norm[k] = sum > 100 ? (v / sum) * 100 : v; state.edMatrix[h] = norm; } renderEdMatrix(); toast('Range aplicado!'); }
+        if (apply) { if (res.errors.length) return toast('Corrija os erros.', true); for (const [h, map] of Object.entries(res.parsedMatrix)) { state.edMatrix[h] = normalizeWeights(map); } renderEdMatrix(); toast('Range aplicado!'); }
       }
 
       function buildBoardPicker() {
@@ -1634,16 +1753,17 @@
         for (const st of ['Preflop', 'Flop', 'Turn', 'River']) { const d = byStreet[st]; if (d && d.total > 0) { const p = (d.correct / d.total) * 100; if (p > bestPct) { bestPct = p; bestSt = `${st} (${p.toFixed(0)}%)`; } } }
         document.getElementById('hud-best-street').textContent = bestSt;
 
-        const errSel = document.getElementById('err-filter-spot'), curErrSpot = errSel.value, spots = [...new Set(state.errorQueue.map(e => e.simTitle))];
+        const stSel = document.getElementById('err-filter-street').value;
+        const errSel = document.getElementById('err-filter-spot'), curErrSpot = errSel.value, spots = [...new Set(state.errorQueue.filter(e => stSel === 'all' || (e.street || 'Preflop') === stSel).map(e => e.simTitle))];
         errSel.innerHTML = `<option value="all">Todos os Spots</option>` + spots.map(sp => `<option value="${sp}">${sp}</option>`).join('');
         if ([...errSel.options].some(o => o.value === curErrSpot)) errSel.value = curErrSpot;
 
-        const filteredErrs = state.errorQueue.filter(e => errSel.value === 'all' || e.simTitle === errSel.value);
-        document.getElementById('hud-error-queue-tbody').innerHTML = filteredErrs.length ? filteredErrs.map(e => `<tr><td class="py-2 pr-2 text-slate-200 font-medium">${e.simTitle}</td><td class="py-2 px-2 font-mono font-bold text-amber-300">${e.hand}</td><td class="py-2 px-2 font-mono text-rose-300">${e.chosen}</td><td class="py-2 px-2 font-mono text-emerald-300">${e.expected}</td><td class="py-2 px-2 text-center font-mono text-sky-300">${e.streak || 0}/${state.masteryThreshold || '∞'}</td><td class="py-2 pl-2 text-right whitespace-nowrap space-x-1"><button type="button" data-id="${e.id}" class="err-resolve px-2 py-0.5 rounded bg-emerald-600/25 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold">Resolvida</button><button type="button" data-id="${e.id}" class="err-reset-streak px-2 py-0.5 rounded bg-hnPanelAlt border border-hnBorder text-slate-300 text-[10px]">Reset</button><button type="button" data-id="${e.id}" class="err-edit px-2 py-0.5 rounded bg-sky-600/25 border border-sky-500/40 text-sky-300 text-[10px] font-bold">Editar</button></td></tr>`).join('') : `<tr><td colspan="6" class="py-6 text-center text-slate-500">Nenhuma mão na fila de erros.</td></tr>`;
+        const filteredErrs = state.errorQueue.filter(e => (stSel === 'all' || (e.street || 'Preflop') === stSel) && (errSel.value === 'all' || e.simTitle === errSel.value));
+        document.getElementById('hud-error-queue-tbody').innerHTML = filteredErrs.length ? filteredErrs.map(e => `<tr><td class="py-2 pr-2 text-slate-200 font-medium">${e.simTitle}</td><td class="py-2 px-2 font-mono text-sky-300">${e.street || 'Preflop'}</td><td class="py-2 px-2 font-mono font-bold text-amber-300">${e.hand}</td><td class="py-2 px-2 font-mono text-rose-300">${e.chosen}</td><td class="py-2 px-2 font-mono text-emerald-300">${e.expected}</td><td class="py-2 px-2 text-center font-mono text-sky-300">${e.streak || 0}/${state.masteryThreshold || '∞'}</td><td class="py-2 pl-2 text-right whitespace-nowrap space-x-1"><button type="button" data-id="${e.id}" class="err-resolve px-2 py-0.5 rounded bg-emerald-600/25 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold">Resolvida</button><button type="button" data-id="${e.id}" class="err-reset-streak px-2 py-0.5 rounded bg-hnPanelAlt border border-hnBorder text-slate-300 text-[10px]">Reset</button><button type="button" data-id="${e.id}" class="err-edit px-2 py-0.5 rounded bg-sky-600/25 border border-sky-500/40 text-sky-300 text-[10px] font-bold">Editar</button></td></tr>`).join('') : `<tr><td colspan="7" class="py-6 text-center text-slate-500">Nenhuma mão na fila de erros.</td></tr>`;
 
         document.querySelectorAll('.err-resolve').forEach(b => b.addEventListener('click', () => { state.errorQueue = state.errorQueue.filter(x => x.id !== b.dataset.id); persistAllLocal(); updateMiniTopHUD(); renderHUD(); toast('Removida dos erros.'); }));
         document.querySelectorAll('.err-reset-streak').forEach(b => b.addEventListener('click', () => { const it = state.errorQueue.find(x => x.id === b.dataset.id); if (it) { it.streak = 0; persistAllLocal(); renderHUD(); toast('Streak zerado.'); } }));
-        document.querySelectorAll('.err-edit').forEach(b => b.addEventListener('click', () => { const it = state.errorQueue.find(x => x.id === b.dataset.id); if (!it) return; state.editingErrorId = it.id; document.getElementById('err-edit-meta').textContent = `${it.simTitle} • ${it.hand}`; document.getElementById('err-edit-expected').value = it.expected || ''; document.getElementById('err-edit-streak').value = it.streak || 0; const m = document.getElementById('edit-error-modal'); m.classList.remove('hidden'); m.classList.add('flex'); }));
+        document.querySelectorAll('.err-edit').forEach(b => b.addEventListener('click', () => { const it = state.errorQueue.find(x => x.id === b.dataset.id); if (!it) return; state.editingErrorId = it.id; document.getElementById('err-edit-meta').textContent = `${it.simTitle} • ${it.street || 'Preflop'} • ${it.hand}`; document.getElementById('err-edit-expected').value = it.expected || ''; document.getElementById('err-edit-streak').value = it.streak || 0; const m = document.getElementById('edit-error-modal'); m.classList.remove('hidden'); m.classList.add('flex'); }));
 
         document.getElementById('hud-by-street').innerHTML = ['Preflop', 'Flop', 'Turn', 'River'].map(st => { const d = byStreet[st] || { total: 0, correct: 0 }, p = d.total > 0 ? (d.correct / d.total) * 100 : 0; return `<div><div class="flex justify-between text-xs mb-1"><span class="font-semibold text-slate-200">${st}</span><span class="font-mono text-slate-400">${d.correct}/${d.total} (${p.toFixed(0)}%)</span></div><div class="w-full h-2 rounded bg-hnBg overflow-hidden border border-hnBorder"><div class="h-full ${barColor(p)}" style="width:${p}%"></div></div></div>`; }).join('');
         const counts = {}; state.leaks.forEach(l => counts[l.tag] = (counts[l.tag] || 0) + 1);
@@ -1661,7 +1781,7 @@
         document.getElementById('mtt-comparison-cards').innerHTML = vals.map(v => { const [min, max] = v.range; let status = 'Abaixo', cls = 'text-rose-400 border-rose-500/30 bg-rose-500/5'; if (v.cur >= min && v.cur <= max) { status = 'Na Faixa'; cls = 'text-emerald-400 border-emerald-500/30 bg-emerald-500/5'; } else if (v.cur > max) { status = 'Acima'; cls = 'text-sky-400 border-sky-500/30 bg-sky-500/5'; } return `<div class="rounded-xl border ${cls} p-3.5"><div class="flex justify-between text-xs font-bold"><span>${v.name}</span><span>${status}</span></div><div class="font-mono text-2xl font-extrabold text-white mt-1">${v.cur.toFixed(1)}%</div><div class="text-[11px] font-mono text-slate-400 mt-0.5">Meta ${bm.label}: ${min}% – ${max}%</div></div>`; }).join('');
       }
 
-      function exportBackupJSON(customObj = null, filename = 'pokerlab_v6_1_backup.json') {
+      function exportBackupJSON(customObj = null, filename = 'pokerlab_v6_2_backup.json') {
         const blob = new Blob([JSON.stringify(customObj || getFullPayload(), null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = filename; a.click(); URL.revokeObjectURL(url); toast('JSON exportado!');
       }
@@ -1696,6 +1816,7 @@
       document.getElementById('btn-error-drill').addEventListener('click', () => { if (!state.errorQueue.length) return toast('Fila de erros vazia!', true); resetDrillQueue(!state.drill.errorMode); });
       document.getElementById('btn-rng-roll').addEventListener('click', rollRandomizer);
 
+      document.getElementById('ed-street').addEventListener('change', handleEditorStreetChange);
       document.getElementById('btn-mode-single').addEventListener('click', () => { state.paintMode = 'single'; updatePaintModeUI(); renderEdBrushes(); });
       document.getElementById('btn-mode-mix').addEventListener('click', () => { state.paintMode = 'mix'; updatePaintModeUI(); renderMixSliders(); });
       document.getElementById('btn-ed-eraser').addEventListener('click', () => { state.paintMode = state.paintMode === 'erase' ? 'single' : 'erase'; updatePaintModeUI(); renderEdBrushes(); });
@@ -1709,7 +1830,7 @@
       document.getElementById('btn-toggle-allin-shade').addEventListener('click', () => { state.palettes.allInDark = !state.palettes.allInDark; const ai = state.palettes.postflop.find(a => a.id === 'po_allin'); if (ai) ai.color = state.palettes.allInDark ? '#6d28d9' : '#9333ea'; renderPalettesEditor(); });
       document.getElementById('btn-add-preflop-act').addEventListener('click', () => { state.palettes.preflop.push({ id: `pf_${Date.now()}`, label: 'Extra', short: 'EX', color: '#06b6d4', sizeMeta: '' }); renderPalettesEditor(); });
       document.getElementById('btn-add-postflop-act').addEventListener('click', () => { state.palettes.postflop.push({ id: `po_${Date.now()}`, label: 'Extra', short: 'EX', color: '#06b6d4', sizeMeta: '' }); renderPalettesEditor(); });
-      document.getElementById('btn-palette-apply-spot').addEventListener('click', () => { const st = document.getElementById('ed-street').value; state.edActions = JSON.parse(JSON.stringify((st === 'Preflop' ? state.palettes.preflop : state.palettes.postflop).slice(0, 7))); state.edBrush = state.edActions[0]?.id || null; initMixWeights(); renderEdActions(); renderEdBrushes(); renderMixSliders(); renderOcrCalibSelect(); renderEdMatrix(); toast(`Paleta ${st} aplicada!`); });
+      document.getElementById('btn-palette-apply-spot').addEventListener('click', () => { const st = document.getElementById('ed-street').value; state.edActions = JSON.parse(JSON.stringify((st === 'Preflop' ? state.palettes.preflop : state.palettes.postflop).slice(0, 8))); state.edMatrix = filterMatrixToAllowedActions(state.edMatrix, state.edActions.map(a => a.id), null); state.edBrush = state.edActions[0]?.id || null; initMixWeights(); renderEdActions(); renderEdBrushes(); renderMixSliders(); renderOcrCalibSelect(); renderEdMatrix(); toast(`Paleta ${st} aplicada!`); });
       document.getElementById('btn-palette-save-global').addEventListener('click', () => { persistAllLocal(); toast('Paletas salvas globalmente!'); });
 
       // OCR events
@@ -1740,36 +1861,42 @@
       document.getElementById('btn-ocr-clear-low').addEventListener('click', () => { for (const h of state.ocr.lowConfSet) delete state.ocr.scanResults[h]; state.ocr.lowConfSet.clear(); document.getElementById('ocr-review-bar').classList.add('hidden'); renderEdMatrix(); });
 
       // Other events
-      document.getElementById('btn-save-leak').addEventListener('click', () => { if (!state.currentSim || !state.currentHand) return; state.leaks.unshift({ tag: document.getElementById('popup-leak-tag').value, hand: state.currentHand, sim: state.currentSim.title, ts: Date.now() }); if (state.leaks.length > 100) state.leaks.length = 100; persistAllLocal(); document.getElementById('leak-saved-badge').classList.remove('hidden'); toast('Leak registrado.'); });
+      document.getElementById('btn-save-leak').addEventListener('click', () => { if (!state.currentSim || !state.currentHand) return; state.leaks.unshift({ tag: document.getElementById('popup-leak-tag').value, hand: state.currentHand, sim: state.currentSim.title, street: state.currentSim.street, ts: Date.now() }); if (state.leaks.length > 100) state.leaks.length = 100; persistAllLocal(); document.getElementById('leak-saved-badge').classList.remove('hidden'); toast('Leak registrado.'); });
       document.getElementById('btn-expand-matrix').addEventListener('click', () => { if (!state.currentSim || !state.answered) return toast('Responda primeiro.', true); document.getElementById('modal-matrix-title').textContent = state.currentSim.title; document.getElementById('modal-matrix-hand').textContent = state.currentHand; document.getElementById('modal-matrix-legend').innerHTML = state.currentSim.actions.map(a => `<span class="flex items-center gap-1.5 text-slate-300"><span class="w-2.5 h-2.5 rounded-sm" style="background:${a.color}"></span>${a.label}</span>`).join(''); renderMatrix(document.getElementById('modal-matrix-grid'), state.currentSim, { highlight: state.currentHand }); document.getElementById('matrix-modal').classList.remove('hidden'); document.getElementById('matrix-modal').classList.add('flex'); });
       document.getElementById('btn-close-matrix-modal').addEventListener('click', () => { document.getElementById('matrix-modal').classList.add('hidden'); document.getElementById('matrix-modal').classList.remove('flex'); });
       document.getElementById('btn-close-report').addEventListener('click', () => { document.getElementById('report-modal').classList.add('hidden'); document.getElementById('report-modal').classList.remove('flex'); });
-      document.getElementById('btn-rep-export').addEventListener('click', () => exportBackupJSON({ errors: state.errorQueue, worst: state.drill.worst, batches: state.batches.slice(0, 5) }, 'pokerlab_v6_1_revisao.json'));
+      document.getElementById('btn-rep-export').addEventListener('click', () => exportBackupJSON({ errors: state.errorQueue, worst: state.drill.worst, batches: state.batches.slice(0, 5) }, 'pokerlab_v6_2_revisao.json'));
       document.getElementById('btn-rep-drill-errors').addEventListener('click', () => { document.getElementById('report-modal').classList.add('hidden'); document.getElementById('report-modal').classList.remove('flex'); resetDrillQueue(true); });
       document.getElementById('btn-rep-next-batch').addEventListener('click', () => { document.getElementById('report-modal').classList.add('hidden'); document.getElementById('report-modal').classList.remove('flex'); resetDrillQueue(false); });
 
-      document.addEventListener('keydown', e => { if (state.activeTab !== 'table' || ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return; if (e.key.toLowerCase() === 'r') { e.preventDefault(); rollRandomizer(); return; } if (!state.answered && ['1', '2', '3', '4', '5', '6', '7'].includes(e.key)) { const act = state.currentSim?.actions[Number(e.key) - 1]; if (act) submitAnswer(act.id); } else if (e.key === ' ') { e.preventDefault(); dealHand(); } });
+      document.addEventListener('keydown', e => { if (state.activeTab !== 'table' || ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return; if (e.key.toLowerCase() === 'r') { e.preventDefault(); rollRandomizer(); return; } if (!state.answered && ['1', '2', '3', '4', '5', '6', '7', '8'].includes(e.key)) { const act = state.currentSim?.actions[Number(e.key) - 1]; if (act) submitAnswer(act.id); } else if (e.key === ' ') { e.preventDefault(); dealHand(); } });
 
       document.getElementById('ed-search').addEventListener('input', renderEdList); document.getElementById('ed-filter-street').addEventListener('change', renderEdList);
       document.getElementById('btn-ed-new').addEventListener('click', newInEditor);
       document.getElementById('btn-toggle-board-picker').addEventListener('click', () => document.getElementById('board-picker-panel').classList.toggle('hidden'));
       document.getElementById('btn-clear-board').addEventListener('click', () => { document.getElementById('ed-board').value = ''; });
-      document.getElementById('btn-ed-add-action').addEventListener('click', () => { if (state.edActions.length >= 7) return toast('Máximo de 7 ações.', true); const id = `act_${Date.now()}`; state.edActions.push({ id, label: 'Nova Ação', short: 'NA', color: '#06b6d4', sizeMeta: '' }); state.edBrush = id; initMixWeights(); renderEdActions(); renderEdBrushes(); renderMixSliders(); renderOcrCalibSelect(); });
+      document.getElementById('btn-ed-add-action').addEventListener('click', () => { if (state.edActions.length >= 8) return toast('Máximo de 8 ações.', true); const st = document.getElementById('ed-street').value; const prefix = getStreetGroup(st) === 'preflop' ? 'pf' : 'po'; const id = `${prefix}_act_${Date.now()}`; state.edActions.push({ id, label: 'Nova Ação', short: 'NA', color: '#06b6d4', sizeMeta: '' }); state.edBrush = id; initMixWeights(); renderEdActions(); renderEdBrushes(); renderMixSliders(); renderOcrCalibSelect(); });
       document.getElementById('btn-upi-preview').addEventListener('click', () => runUPIPreview(false)); document.getElementById('btn-upi-apply').addEventListener('click', () => runUPIPreview(true));
       document.getElementById('btn-ed-clear-matrix').addEventListener('click', () => { state.edMatrix = {}; renderEdMatrix(); });
 
       document.getElementById('btn-ed-save').addEventListener('click', () => {
         const title = document.getElementById('ed-title').value.trim(); if (!title) return toast('Informe um nome.', true);
+        const street = document.getElementById('ed-street').value;
+        const actions = enforceStreetActions(street, state.edActions, state.palettes);
+        const matrix = filterMatrixToAllowedActions(state.edMatrix, actions.map(a => a.id), null);
         const folded = [...document.querySelectorAll('.ed-fold-cb:checked')].map(cb => cb.value), bets = {};
         document.querySelectorAll('.ed-bet-inp').forEach(inp => { const v = parseFloat(inp.value) || 0; if (v > 0) bets[inp.dataset.pos] = v; });
-        const obj = { id: state.edId || `sim-${Date.now()}`, title, format: document.getElementById('ed-format').value, field: document.getElementById('ed-field').value, street: document.getElementById('ed-street').value, potOdds: document.getElementById('ed-pot-odds').value.trim(), heroPos: document.getElementById('ed-hero-pos').value, villainPos: document.getElementById('ed-villain-pos').value, stack: parseFloat(document.getElementById('ed-stack').value) || 25, pot: parseFloat(document.getElementById('ed-pot').value) || 3.5, board: document.getElementById('ed-board').value.trim(), notes: document.getElementById('ed-notes').value.trim(), icm: { stage: document.getElementById('ed-icm-stage').value.trim() || 'Padrão', bf: parseFloat(document.getElementById('ed-icm-bf').value) || 1.15, jumpPct: parseFloat(document.getElementById('ed-icm-jump').value) || 0, taxPct: parseFloat(document.getElementById('ed-icm-tax').value) || 0, cover: document.getElementById('ed-icm-cover').value }, folded, bets, actions: JSON.parse(JSON.stringify(state.edActions)), matrix: JSON.parse(JSON.stringify(state.edMatrix)) };
+        const obj = { id: state.edId || `sim-${Date.now()}`, title, format: document.getElementById('ed-format').value, field: document.getElementById('ed-field').value, street, potOdds: document.getElementById('ed-pot-odds').value.trim(), heroPos: document.getElementById('ed-hero-pos').value, villainPos: document.getElementById('ed-villain-pos').value, stack: parseFloat(document.getElementById('ed-stack').value) || 25, pot: parseFloat(document.getElementById('ed-pot').value) || 3.5, board: document.getElementById('ed-board').value.trim(), notes: document.getElementById('ed-notes').value.trim(), icm: { stage: document.getElementById('ed-icm-stage').value.trim() || 'Padrão', bf: parseFloat(document.getElementById('ed-icm-bf').value) || 1.15, jumpPct: parseFloat(document.getElementById('ed-icm-jump').value) || 0, taxPct: parseFloat(document.getElementById('ed-icm-tax').value) || 0, cover: document.getElementById('ed-icm-cover').value }, folded, bets, actions: JSON.parse(JSON.stringify(actions)), matrix: JSON.parse(JSON.stringify(matrix)) };
         if (state.edId) { const i = state.sims.findIndex(x => x.id === state.edId); if (i !== -1) state.sims[i] = obj; } else { state.sims.push(obj); state.edId = obj.id; }
-        persistAllLocal(); renderEdList(); populateSimFilter(); document.getElementById('btn-ed-duplicate').classList.remove('hidden'); document.getElementById('btn-ed-delete').classList.remove('hidden'); document.getElementById('ed-heading').textContent = `Editando: ${obj.title}`; toast('Simulação salva!');
+        state.edActions = JSON.parse(JSON.stringify(actions)); state.edMatrix = JSON.parse(JSON.stringify(matrix));
+        persistAllLocal(); renderEdList(); populateSimFilter(); renderEdActions(); renderEdBrushes(); renderEdMatrix();
+        document.getElementById('btn-ed-duplicate').classList.remove('hidden'); document.getElementById('btn-ed-delete').classList.remove('hidden'); document.getElementById('ed-heading').textContent = `Editando: ${obj.title}`; toast('Simulação salva!');
       });
       document.getElementById('btn-ed-duplicate').addEventListener('click', () => { const orig = state.sims.find(x => x.id === state.edId); if (!orig) return; const copy = { ...JSON.parse(JSON.stringify(orig)), id: `sim-${Date.now()}`, title: `${orig.title} (Cópia)` }; state.sims.push(copy); persistAllLocal(); loadIntoEditor(copy.id); populateSimFilter(); toast('Duplicada!'); });
       document.getElementById('btn-ed-delete').addEventListener('click', () => { if (!state.edId) return; confirmDialog('Excluir simulação?', 'Esta simulação será removida.', () => { state.sims = state.sims.filter(x => x.id !== state.edId); persistAllLocal(); populateSimFilter(); if (state.sims.length) loadIntoEditor(state.sims[0].id); else newInEditor(); toast('Excluída.'); }); });
 
       document.getElementById('err-mastery-threshold').addEventListener('change', e => { state.masteryThreshold = Number(e.target.value); updateDrillProgressUI(); renderHUD(); });
+      document.getElementById('err-filter-street').addEventListener('change', renderHUD);
       document.getElementById('err-filter-spot').addEventListener('change', renderHUD);
       document.getElementById('btn-err-clear-spot').addEventListener('click', () => { const sp = document.getElementById('err-filter-spot').value; if (sp === 'all') return toast('Selecione um spot.', true); state.errorQueue = state.errorQueue.filter(e => e.simTitle !== sp); persistAllLocal(); updateMiniTopHUD(); renderHUD(); toast('Erros do spot removidos.'); });
       document.getElementById('btn-err-clear-all').addEventListener('click', () => confirmDialog('Limpar fila de erros?', 'Remover todas as mãos marcadas como erro.', () => { state.errorQueue = []; persistAllLocal(); updateMiniTopHUD(); renderHUD(); toast('Fila limpa.'); }));
